@@ -12,9 +12,9 @@ I recommend running all of these commands inside of a tmux session in case of ne
 [Follow this guide from NVidia](https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-devkit)
 
 Setup options:
-- username: ben
-- password: s0mething
-- hostname/computer name: chansey
+- username: tj2
+- password: ???
+- hostname/computer name: something-descriptive
 - Log in automatically: Yes
 
 After rebooting, try ssh: `ssh ben@chansey.local` <br>
