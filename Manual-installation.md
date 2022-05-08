@@ -395,3 +395,4 @@ Check RViz
 - On your local machine (with ROS installed), run this command: `source ~/tj2_ros/scripts/set_client.sh <interface name> somecomputername.local`
 - You will need to find out what `<interface name>`. This will be the networking device you're using to connect to the robot. You can find it with `ifconfig`. For me, my device name is `wlp4s0`.
 - Run RViz with config file: `rviz -d ~/tj2_ros/tj2_viz/rviz/standard.rviz`
+- Verify all the sensors are outputting data on their respective topics, AMCL is running, and the map loads.
