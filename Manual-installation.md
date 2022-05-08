@@ -1,4 +1,4 @@
-If you don't have access to this SD card backup or need to start from scratch, follow these steps.
+If you don't have access to the SD card backup or need to start from scratch, follow these steps.
 
 Unless otherwise stated, these commands are to be run on the Jetson.
 
