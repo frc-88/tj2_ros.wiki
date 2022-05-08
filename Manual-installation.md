@@ -27,6 +27,22 @@ Install openssh server if it doesn’t work: `sudo apt-get install openssh-serve
 - `sudo apt install nano tmux curl htop`
 - `sudo reboot`
 
+## Add to sudo group
+- usermod -aG sudo $USER
+- sudo visudo
+- If vim opens,
+  - Press a to enter edit mode
+  - Add the following line to the file: <br>`tj2  ALL=(ALL) NOPASSWD:ALL`
+  - Press esc
+  - Type `:x`
+  - Press enter
+- If nano opens,
+  - Add the following line to the file: <br>`tj2  ALL=(ALL) NOPASSWD:ALL`
+  - Press ctrl-S then ctrl-X
+- Log out with ctrl-D
+- Log in and try `sudo su`
+- If no password prompt appears, these steps worked
+
 ## SSH setup
 
 ### Generate new SSH keys
@@ -53,28 +69,18 @@ The key's randomart image is:
 REDACTED
 ```
 
-# Setup SSH key directories
-Copy `/home/${USER}/.ssh/somecomputername.pub` to `/home/${USER}/.ssh/authorized_keys`
+### Setup SSH key directories
+- Copy `/home/${USER}/.ssh/somecomputername.pub` to `/home/${USER}/.ssh/authorized_keys`
+  - `cp /home/${USER}/.ssh/somecomputername.pub /home/${USER}/.ssh/authorized_keys`
+- Copy `somecomputername` and `somecomputername.pub` to your local machine's `~/.ssh` directory. Ubuntu's file manager "Nautilus" has built in SFTP support. Google SFTP client and find a client that works for you.
+- Change permissions of these files to 600: `chmod 600 somecomputername*`
+- Test the log in: `ssh -i ~/.ssh/somecomputername tj2@$somecomputername.local`
 
-`cp /home/${USER}/.ssh/somecomputername.pub /home/${USER}/.ssh/authorized_keys`
-
-
-Copy `somecomputername` and `somecomputername.pub` to your local machine's `~/.ssh` directory. Ubuntu's file manager "Nautilus" has built in SFTP support. Google SFTP client and find a client that works for you.
-
-Change permissions of these files to 600: `chmod 600 somecomputername*`
-
-Test the log in: `ssh -i ~/.ssh/somecomputername tj2@$somecomputername.local`
-
-# Disable password login (optional)
-`sudo nano /etc/ssh/sshd_config`
-
-Search for `#PasswordAuthentication yes`
-
-Change to `PasswordAuthentication no`
-
-Save and restart the ssh service:
-
-`sudo service ssh restart`
+### Disable password login (optional)
+- `sudo nano /etc/ssh/sshd_config`
+- Search for `#PasswordAuthentication yes`
+- Change to `PasswordAuthentication no`
+- Save and restart the ssh service: `sudo service ssh restart`
 
 ### Already generated SSH keys
 - Upload keys to `~/.ssh` on the Jetson (make the directory if it doesn’t exist)
@@ -86,28 +92,6 @@ Save and restart the ssh service:
   - Save and exit (ctrl-S ctrl-X)
 - `sudo service ssh restart`
 - Try to login with `ssh -i ~/.ssh/somecomputername tj2@somecomputername.local` (use the Jetson's IP address instead of somecomputername.local if that doesn't work)
-
-## Add to sudo group
-- `usermod -aG sudo $USER`
-- `sudo visudo`
-- If vim opens,
-  - Press a to enter edit mode
-  - Add the following line to the file: <br>`tj2  ALL=(ALL) NOPASSWD:ALL`
-  - Press esc
-  - Type `:x`
-  - Press enter
-- If nano opens,
-  - Add the following line to the file: <br>`tj2  ALL=(ALL) NOPASSWD:ALL`
-  - Press ctrl-S then ctrl-X
-- Log out with ctrl-D
-- Log in and try `sudo su`
-- If no password prompt appears, these steps worked
-
-## Upload code
-
-Run this command on your local machine:
-
-`~/tj2_ros/install/upload.sh somecomputername.local ~/.ssh/somecomputername n` (use the Jetson's IP address instead of somecomputername.local if that doesn't work)
 
 ## SSH port
 
@@ -125,6 +109,22 @@ The FRC FMS blocks port 22 along with others. See [Table 9-5](https://firstfrc.b
 - `sudo /sbin/ip6tables-save > /etc/iptables/rules.v6`
 - `sudo reboot`
 
+
+## Clone repository
+
+On your local machine, run these commands.
+
+- cd ~
+- `git clone https://github.com/frc-88/tj2_ros.git`
+- If you want the code that ran during the 2022 worlds event, run this command: `git checkout worlds-2022`
+- For our test bot Diffy Jr's code, run this command: `git checkout diffyjr`
+- Development code for our 2022 robot is here: `git checkout dev/2022-robot`
+
+## Upload code
+
+Run this command on your local machine:
+
+`~/tj2_ros/install/upload.sh somecomputername.local ~/.ssh/somecomputername n` (use the Jetson's IP address instead of somecomputername.local if that doesn't work)
 
 ## ROS and Package Dependencies
 
