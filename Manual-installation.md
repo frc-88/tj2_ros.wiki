@@ -29,9 +29,54 @@ Install openssh server if it doesn’t work: `sudo apt-get install openssh-serve
 
 ## SSH setup
 
-If you haven't generated new SSH keys, [follow this guide](networking/ssh_instructions.md)
+### Generate new SSH keys
 
-If you already have a key generated:
+Echo key location (copy this line for `Enter file in which to save the key` appears in the next step)
+
+`echo /home/${USER}/.ssh/somecomputername`
+
+Generate an SSH key
+
+`ssh-keygen`
+
+```(bash)
+Generating public/private rsa key pair.
+Enter file in which to save the key (/home/${USER}/.ssh/id_rsa): /home/${USER}/.ssh/somecomputername
+Created directory '/home/${USER}/.ssh'.
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in /home/${USER}/.ssh/somecomputername.
+Your public key has been saved in /home/${USER}/.ssh/somecomputername.pub.
+The key fingerprint is:
+SHA256:-----------------------/------------------- ${USER}@${ROBOT_NAME}
+The key's randomart image is:
+REDACTED
+```
+
+# Setup SSH key directories
+Copy `/home/${USER}/.ssh/somecomputername.pub` to `/home/${USER}/.ssh/authorized_keys`
+
+`cp /home/${USER}/.ssh/somecomputername.pub /home/${USER}/.ssh/authorized_keys`
+
+
+Copy `somecomputername` and `somecomputername.pub` to your local machine's `~/.ssh` directory. Ubuntu's file manager "Nautilus" has built in SFTP support. Google SFTP client and find a client that works for you.
+
+Change permissions of these files to 600: `chmod 600 somecomputername*`
+
+Test the log in: `ssh -i ~/.ssh/somecomputername tj2@$somecomputername.local`
+
+# Disable password login (optional)
+`sudo nano /etc/ssh/sshd_config`
+
+Search for `#PasswordAuthentication yes`
+
+Change to `PasswordAuthentication no`
+
+Save and restart the ssh service:
+
+`sudo service ssh restart`
+
+### Already generated SSH keys
 - Upload keys to `~/.ssh` on the Jetson (make the directory if it doesn’t exist)
 - `cp somecomputername.pub authorized_keys`
 - Optionally disable password login:
@@ -40,7 +85,7 @@ If you already have a key generated:
   - Change to `PasswordAuthentication no`
   - Save and exit (ctrl-S ctrl-X)
 - `sudo service ssh restart`
-- Try to login with `ssh -i ~/.ssh/somecomputername tj2@somecomputername.local` (use the Jetson's IP address instead of chansey.local if that doesn't work)
+- Try to login with `ssh -i ~/.ssh/somecomputername tj2@somecomputername.local` (use the Jetson's IP address instead of somecomputername.local if that doesn't work)
 
 ## Add to sudo group
 - `usermod -aG sudo $USER`
@@ -62,67 +107,24 @@ If you already have a key generated:
 
 Run this command on your local machine:
 
-`~/dodobot-ros/install/upload.sh chansey.local ~/.ssh/chansey n`
+`~/tj2_ros/install/upload.sh somecomputername.local ~/.ssh/somecomputername n` (use the Jetson's IP address instead of somecomputername.local if that doesn't work)
 
-## Upload firmware
+## SSH port
 
-### Install platformio
+The FRC FMS blocks port 22 along with others. See [Table 9-5](https://firstfrc.blob.core.windows.net/frc2022/Manual/2022FRCGameManual.pdf) in the game manual. Ports 5800...5810 are allowed for team use. We will change SSH to use port 5810 instead of 22 so we can access the robot on the field.
 
-[Based on this guide](https://docs.platformio.org/en/latest/core/installation.html#super-quick-mac-linux)
+[Based on this forum post](https://www.cyberciti.biz/faq/howto-change-ssh-port-on-linux-or-unix-server/)
 
-- `python3 -c "$(curl -fsSL https://raw.githubusercontent.com/platformio/platformio/master/scripts/get-platformio.py)"`
-- `sudo ln -s /home/$USER/.platformio/penv/bin/platformio /usr/local/bin`
-
-### Main firmware upload
-
-#### Compile
-
-- `cd ~/dodobot-ros/firmware/main-firmware`
-- `./compile.sh`
-- Packages should download (~15-20 minutes)
-- Platformio should say "SUCCESS"
-
-#### Upload
-- sudo apt-get install libusb-0.1-4
-- `wget https://www.pjrc.com/teensy/00-teensy.rules`
-- `sudo mv 00-teensy.rules /etc/udev/rules.d/49-teensy.rules`
-- `sudo adduser $USER dialout`
+- `sudo nano /etc/ssh/sshd_config`
+- Press control-W
+- Type `port 22` and press enter
+- Uncomment this line (remove the "#" at the start of the line)
+- Replace `Port 22` with `Port 5810`
+- `sudo /sbin/iptables -A INPUT -m state --state NEW -m tcp -p tcp --dport 5810 -j ACCEPT`
+- `sudo /sbin/iptables-save > /etc/iptables/rules.v4`
+- `sudo /sbin/ip6tables-save > /etc/iptables/rules.v6`
 - `sudo reboot`
-- `cd ~/dodobot-ros/firmware/main-firmware`
-- `./upload.sh`
-- Platformio should say "SUCCESS"
 
-### Power box firmware upload
-
-#### Compile
-
-- `cd ~/dodobot-ros/firmware/power-box-firmware`
-- `./compile.sh`
-- Packages should download (~15-20 minutes)
-- Platformio should say "SUCCESS"
-
-#### Upload
-- `cd ~/dodobot-ros/firmware/power-box-firmware`
-- `./upload.sh`
-- Platformio should say "SUCCESS"
-
-## dodobot_py
-
-This package manages various systems like wifi control and the power button.
-
-- Download [Music](https://drive.google.com/drive/u/1/folders/1SWovwBrNBWshl8dWEFh8yaypQgWAwOSE)
-- Run this from your local machine. Upload Music.zip: `scp -i ~/.ssh/chansey ~/Downloads/Music.zip ben@chansey.local:/home/ben`
-- `unzip Music.zip`
-- `sudo apt-get install python3-pip python3-pil`
-- `cd ~/dodobot-ros/dodobot_py`
-- `./install.sh`
-
-### Check if it’s running
-- `systemctl status --user dodobot_py.service`
-- The speaker should play a sound on successful startup
-- Watch the process logs
-- `tail -F -n 300 ~/.local/dodobot/dodobot_py/logs/dodobot`
-- Reboot to ensure that the process starts on its own: `sudo reboot`
 
 ## ROS and Package Dependencies
 
@@ -144,14 +146,6 @@ Tip: list all CMake options: `cmake -LA | awk '{if(f)print} /-- Cache values/{f=
 - `cmake ..`
 - `make -j3`
 - `sudo make install`
-
-### Install numba
-
-- `sudo apt install llvm-7*`
-- `sudo ln -s /usr/lib/llvm-7/bin/llvm-config /usr/bin`
-- `sudo -H pip3 install Cython`
-- `sudo -H pip3 install llvmlite==0.32.0`
-- `sudo -H pip3 install numba==0.49.0`
 
 ### Install PyKDL
 
@@ -228,64 +222,6 @@ Tip: list all CMake options: `cmake -LA | awk '{if(f)print} /-- Cache values/{f=
 - `sudo apt-get install librealsense2-utils`
 - `sudo apt-get install librealsense2-dev`
 
-### Install apriltag
-
-- `cd ~/build_ws`
-- `git clone https://github.com/AprilRobotics/apriltag.git`
-- `cd apriltag && mkdir build && cd build`
-- `cmake .. && make -j3 && sudo make install`
-
-### Install RTABmap dependencies
-
-#### Random dependencies
-
-- `sudo apt-get update`
-- `sudo apt-get install libsqlite3-dev libpcl-dev git cmake libproj-dev libqt5svg5-dev -y`
-
-#### libg2o
-- `sudo apt install libsuitesparse-dev qtdeclarative5-dev qt5-qmake libqglviewer-dev-qt5 libeigen3-dev -y`
-- `cd ~/build_ws`
-- `git clone https://github.com/RainerKuemmerle/g2o.git`
-- `cd g2o`
-- `git checkout tags/20200410_git`
-- `mkdir build && cd build`
-- `cmake -DBUILD_WITH_MARCH_NATIVE=OFF -DG2O_BUILD_APPS=OFF -DG2O_BUILD_EXAMPLES=OFF -DG2O_USE_OPENGL=OFF ..`
-- `make -j3`
-- `sudo make install`
-
-#### gtsam
-- `sudo add-apt-repository ppa:borglab/gtsam-develop`
-- `sudo apt update`
-- `sudo apt install libgtsam-dev libgtsam-unstable-dev -y`
-
-#### Octomap
-- `cd ~/build_ws`
-- `git clone https://github.com/OctoMap/octomap`
-- `cd octomap`
-- `mkdir build && cd build`
-- `cmake .. && make -j3`
-- `sudo make install`
-
-#### Upgrade CMake
-This is to fix an issue with the RTABmap build. Fix -lCUDA_cublas_device_LIBRARY-NOTFOUND issue:
-- https://github.com/clab/dynet/issues/1457
-- Install CMake version 3.12.2 or higher
-<br>
-<br>
-
-- `sudo apt remove --purge cmake`
-- `sudo snap install cmake --classic`
-- `echo "export PATH=${PATH}:/snap/bin" >> ~/.bashrc`
-- Close and reopen terminal for this to take effect
-
-### Install rtabmap
-- `cd ~/build_ws`
-- `git clone https://github.com/introlab/rtabmap.git`
-- `cd rtabmap/build`
-- `cmake .. && make -j1`  This will take a few hours
-- `sudo make install`
-- `sudo ldconfig`
-
 ### Install yolov5 dependencies
 
 #### Install pytorch dependencies
@@ -327,6 +263,13 @@ This is to fix an issue with the RTABmap build. Fix -lCUDA_cublas_device_LIBRARY
 - `sudo python3 setup.py install`
 - `echo "export CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:${HOME}/.local/lib/python3.6/site-packages/torch/share/cmake/Torch" >> ~/.bashrc`
 - `sudo apt-get install python3-dev`
+
+### Install yolov5
+
+- `cd ~/build_ws`
+- `git clone git@github.com:frc-88/yolov5.git`
+- `cd yolov5`
+- `sudo -H python3 setup.py install`
 
 ### yolov5 installation for x86 linux systems
 
@@ -371,16 +314,46 @@ This is optional. Use this for training off the robot. Run all these commands on
 - `make -j4`
 - `sudo make -j4 install`
 
-### Install yolov5
+## tj2_ros Dependencies
+
+### Install LibDS
+This tool puts a driver station on the Jetson. This is convenient if you don't want to have a Windows and Ubuntu laptop to test the robot.
 
 - `cd ~/build_ws`
-- `git clone git@github.com:frc-88/yolov5.git`
-- `cd yolov5`
-- `sudo -H python3 setup.py install`
+- `git clone https://github.com/FRC-Utilities/LibDS.git`
+- `cd LibDS`
+- `qmake -qt=qt5`
+- `make -j5`
+- `sudo make install`
+
+### Install ntcore
+
+Note: this library is deprecated. A replacement solution will need to be found
+
+- `cd ~/build_ws`
+- `git clone --recursive https://github.com/ThadHouse/CmakeWpilib.git`
+- `cd CmakeWpilib`
+- `mkdir build && cd build`
+- `cmake .. -DWITHOUT_CSCORE=ON -DWITHOUT_JAVA=ON`
+- `make -j4`
+- `sudo make install`
+
+#### Install on linux x86 systems
+- `cd ~/build_ws`
+- `git clone --recursive https://github.com/ThadHouse/CmakeWpilib.git`
+- `cd CmakeWpilib`
+- `mkdir build && cd build`
+- `cmake .. -DWITHOUT_CSCORE=ON -DWITHOUT_JAVA=ON`
+- `cd ../libraries/wpiutil/wpiutil/`
+- `cp ~/tj2_ros/install/source_installation/fix-pthread-related-bug.patch .`
+- `git apply fix-pthread-related-bug.patch --reject --whitespace=fix`
+- `cd ../../../build`
+- `make -j4`
+- `sudo make install`
 
 ## ROS Installation
 
-- `cd ~/dodobot-ros/install/source_installation`
+- `cd ~/tj2_ros/install/source_installation`
 - `./00_ros_setup.sh`
 - `./01_noetic_ws_prep.sh`
 - `./02_noetic_ws_rosdep.sh` This may take a while
@@ -388,14 +361,14 @@ This is optional. Use this for training off the robot. Run all these commands on
 - `./04_noetic_ws_install.sh` This will take a few hours
 - `./05_append_env.sh`
 - Close and reopen terminal
-- `./06_build_packages_ws.sh y` y indicates we want to apply the patches. This will take a few hours
+- `./06_build_packages_ws.sh y` `y` indicates we want to apply the patches. Type `n` instead if you run this script again. This will take a few hours
 - Close and reopen terminal
 - `./07_prep_ros_ws.sh`
 - `./08_build_ros_ws.sh`
 - `./09_install_python_libraries.sh`
 
-## dodobot-ros systemd install
-- `cd ~/dodobot-ros/systemd`
+## tj2_ros systemd install
+- `cd ~/tj2_ros/systemd`
 - `sudo ./install_systemd.sh`
 - Verify installation:
     - `sudo systemctl status roscore.service`
@@ -412,3 +385,13 @@ This is optional. Use this for training off the robot. Run all these commands on
 - `sudo apt-get install joystick`
 - `sudo jstest /dev/input/js0`
 
+## Check installation
+
+Check logs
+- Verify there are no errors in the logs: `~/tj2_ros/scripts/tail-session.sh`
+- Press control-C to exit.
+
+Check RViz
+- On your local machine (with ROS installed), run this command: `source ~/tj2_ros/scripts/set_client.sh <interface name> somecomputername.local`
+- You will need to find out what `<interface name>`. This will be the networking device you're using to connect to the robot. You can find it with `ifconfig`. For me, my device name is `wlp4s0`.
+- Run RViz with config file: `rviz -d ~/tj2_ros/tj2_viz/rviz/standard.rviz`
