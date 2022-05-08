@@ -13,8 +13,8 @@ I recommend running all of these commands inside of a tmux session in case of ne
 
 Setup options:
 - username: tj2
-- password: somecomputername
-- hostname/computer name: something-descriptive
+- password: ???
+- hostname/computer name: somecomputername
 - Log in automatically: Yes
 
 After rebooting, try ssh: `ssh tj2@somecomputername.local` <br>
