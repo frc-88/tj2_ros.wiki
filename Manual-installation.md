@@ -33,26 +33,26 @@ If you haven't generated new SSH keys, [follow this guide](networking/ssh_instru
 
 If you already have a key generated:
 - Upload keys to `~/.ssh` on the Jetson (make the directory if it doesn’t exist)
-- `cp chansey.pub authorized_keys`
+- `cp somecomputername.pub authorized_keys`
 - Optionally disable password login:
   - `sudo nano /etc/ssh/sshd_config`
   - Search for `#PasswordAuthentication yes`
   - Change to `PasswordAuthentication no`
   - Save and exit (ctrl-S ctrl-X)
 - `sudo service ssh restart`
-- Try to login with `ssh -i ~/.ssh/chansey ben@chansey.local` (use the Jetson's IP address instead of chansey.local if that doesn't work)
+- Try to login with `ssh -i ~/.ssh/somecomputername tj2@somecomputername.local` (use the Jetson's IP address instead of chansey.local if that doesn't work)
 
 ## Add to sudo group
-- usermod -aG sudo $USER
-- sudo visudo
+- `usermod -aG sudo $USER`
+- `sudo visudo`
 - If vim opens,
   - Press a to enter edit mode
-  - Add the following line to the file: <br>`ben  ALL=(ALL) NOPASSWD:ALL`
+  - Add the following line to the file: <br>`tj2  ALL=(ALL) NOPASSWD:ALL`
   - Press esc
   - Type `:x`
   - Press enter
 - If nano opens,
-  - Add the following line to the file: <br>`ben  ALL=(ALL) NOPASSWD:ALL`
+  - Add the following line to the file: <br>`tj2  ALL=(ALL) NOPASSWD:ALL`
   - Press ctrl-S then ctrl-X
 - Log out with ctrl-D
 - Log in and try `sudo su`
