@@ -13,11 +13,11 @@ I recommend running all of these commands inside of a tmux session in case of ne
 
 Setup options:
 - username: tj2
-- password: ???
+- password: somecomputername
 - hostname/computer name: something-descriptive
 - Log in automatically: Yes
 
-After rebooting, try ssh: `ssh ben@chansey.local` <br>
+After rebooting, try ssh: `ssh tj2@somecomputername.local` <br>
 Install openssh server if it doesn’t work: `sudo apt-get install openssh-server -y`
 
 ## Apt refresh + basic packages
