@@ -385,6 +385,53 @@ Note: this library is deprecated. A replacement solution will need to be found
 - `sudo apt-get install joystick`
 - `sudo jstest /dev/input/js0`
 
+## External SSD
+[Based on this guide](https://www.techrepublic.com/article/how-to-properly-automount-a-drive-in-ubuntu-linux/)
+
+- `sudo mkdir /media/storage`
+- `sudo groupadd storage`
+- `sudo usermod -aG storage $USER`
+- `sudo chown -R :storage /media/storage`
+
+Locate UUID:
+- `sudo blkid`
+Example:
+`/dev/nvme0n1p1: LABEL="STORAGE" UUID="8529c243-f0ed-47e8-8d89-1175182782fc" TYPE="ext4" PARTUUID="d90144fe-feb9-43d5-b13f-0eb3d4161c6a"`
+
+Put UUID in fstab (paste at the end of the file):
+- sudo nano /etc/fstab`
+Example:
+`UUID=8529c243-f0ed-47e8-8d89-1175182782fc /media/storage    auto nosuid,nodev,nofail,x-gvfs-show 0 0`
+
+# REV robotics color sensor
+
+[Based on this repository](https://github.com/PeterJohnson/rpi-colorsensor/blob/master/rpi-colorsensor.py)
+[and this guide](https://forums.developer.nvidia.com/t/using-i2c-on-jetson-nano-with-python/74936)
+[and this one](https://www.instructables.com/Raspberry-Pi-I2C-Python/)
+
+- `sudo usermod -a -G i2c $USER`
+- `sudo apt-get install i2c-tools`
+- `sudo apt-get install python3-smbus`
+- `sudo reboot`
+Check sensor is connected:
+- `i2cdetect -y 8`
+- Verify address 52 (hexidecimal) appears.
+- The I2C bus on the Jetson Xavier NX header pins is 8. If you have a different Jetson type, check the pinout documentation.
+
+## Remote desktop
+- `sudo apt install xrdp`
+- `sudo apt install xfce4`
+- Comment out the last two lines in /etc/xrdp/startwm.sh
+- Add the following line to /etc/xrdp/startwm.sh
+  - `/usr/bin/startxfce4`
+- `sudo service xrdp restart`
+- Ubuntu has a client called Remmina for connecting to remote desktops.
+
+How to launch a terminal in the remote desktop
+- Alt + F2
+- Type "xterm". Press Enter
+
+
 ## Check installation
 
 Check logs
