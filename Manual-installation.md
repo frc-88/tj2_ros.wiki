@@ -179,7 +179,7 @@ Tip: list all CMake options: `cmake -LA | awk '{if(f)print} /-- Cache values/{f=
 [Based on pyimagesearch's guide](https://www.pyimagesearch.com/2018/08/15/how-to-install-opencv-4-on-ubuntu/)
 
 - `sudo apt-get install libjpeg-dev libpng-dev libtiff-dev libavcodec-dev libavformat-dev libswscale-dev libv4l-dev libxvidcore-dev libx264-dev libgtk-3-dev libatlas-base-dev gfortran python3-dev -y`
-- cd ~/build_ws`
+- `cd ~/build_ws`
 - `wget -O opencv.zip https://github.com/opencv/opencv/archive/refs/tags/4.4.0.zip`
 - `wget -O opencv_contrib.zip https://github.com/opencv/opencv_contrib/archive/refs/tags/4.4.0.zip`
 - `unzip opencv.zip && unzip opencv_contrib.zip`
