@@ -3,24 +3,22 @@ This package defines the sensor and actuator locations in space. It also defines
 
 This is the launch file that kicks everything off:
 
-https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_description/launch/tj2_description_2022_robot.launch
+[tj2_description/launch/tj2_description_2022_robot.launch](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_description/launch/tj2_description_2022_robot.launch)
 
 It's called from the tj2_bringup package via this line:
 
 [\<include file="$(find tj2_description)/launch/tj2_description_2022_robot.launch"/>](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_bringup/launch/2022_robot_bringup.launch#L10)
 
-```xml
-    <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher" />
-    <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" />
-```
-
 The two nodes that run the show are `joint_state_publisher` and `robot_state_publisher`. They read this file to build a model of the robot:
 
-https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_description/urdf/2022-robot.urdf.xml
+[tj2_description/urdf/2022-robot.urdf.xml](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_description/urdf/2022-robot.urdf.xml)
 
 ```xml
     <arg name="model" default="$(find tj2_description)/urdf/2022-robot.urdf.xml"/>
     <param name="robot_description" command="$(find xacro)/xacro $(arg model)" />
+
+    <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher" />
+    <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" />
 ```
 
 [This guide from ROS](http://wiki.ros.org/urdf/Tutorials/Building%20a%20Visual%20Robot%20Model%20with%20URDF%20from%20Scratch) gives a pretty good run down on how these urdf files are constructed. There are three types of joints I used for this robot: fixed, continuous, and prismatic. 
@@ -40,7 +38,7 @@ https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_description/urdf/2022
 
  `tj2_networktables` takes joint positions reported by the roboRIO and publishes them on topics defined in this config file:
 
- https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_description/config/2022_robot_joints.yaml
+ [tj2_description/config/2022_robot_joints.yaml](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_description/config/2022_robot_joints.yaml)
 
  `tj2_description_node` subscribes to these topics and maps them to the correct joints defined in [2022-robot.urdf.xml](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_description/urdf/2022-robot.urdf.xml). This is done this way because the roboRIO transmits joint positions mapped by index. This config file provides `tj2_networktables` a mapping between index and topic name. It also provides `tj2_description_node` a mapping from topic name to URDF joint name. Joints are mapped by indexed on the roboRIO because for a previous protocol we tried, it was more efficient to transmit the joint's index instead of the full joint name every time.
  
