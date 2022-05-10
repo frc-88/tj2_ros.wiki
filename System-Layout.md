@@ -15,7 +15,7 @@ jetson_clocks is a feature on all Jetson devices that tells the CPU to run at it
 For our 2022 robot, the following packages are used:
 | Package | Description |
 |---|---|
-| tj2_description | Describes where sensors and actuators are placed |
+| [tj2_description](https://github.com/frc-88/tj2_ros/wiki/tj2_description) | Describes where sensors and actuators are placed |
 | tj2_networktables | Two-way communication with the roboRIO via NetworkTables |
 | tj2_camera | Connects to the RealSense camera, applies basic filters, and logs its FPS. Converts the camera's IMU to orientation |
 | tj2_match_watcher | Starts recording a bag file when match start events are detected |
