@@ -109,6 +109,31 @@ The FRC FMS blocks port 22 along with others. See [Table 9-5](https://firstfrc.b
 - `sudo /sbin/ip6tables-save > /etc/iptables/rules.v6`
 - `sudo reboot`
 
+## Static IP assignment
+
+- `sudo nano /etc/network/interfaces`
+- Edit contents:
+```auto eth0
+iface eth0 inet static 
+  address 10.TE.AM.XX
+  netmask 255.255.255.0
+  gateway 10.TE.AM.1
+```
+- Replace `10.TE.AM.XX` with the IP your router assigns the Jetson by default. For us, it's `10.0.88.44`.
+- Replace `10.TE.AM.1` with the IP of your router. For us it's `10.0.88.1`
+- Tell NetworkManager to not manage this device. `sudo nano /etc/NetworkManager/NetworkManager.conf`
+- Add the following to the file:
+```[main]
+plugins=keyfile
+
+[keyfile]
+unmanaged-devices=mac:00:11:22:33:44:55;
+```
+- Replace `mac:00:11:22:33:44:55` with the MAC address of the Jetson's ethernet adapter.
+- You can find the MAC address of eth0 with this command: `ip -o link show |cut -d ' ' -f 2,20 | grep eth0`
+- `sudo systemctl restart network`  This will kill your SSH session. Alternatively, you can run `sudo reboot`
+- Have a display and keyboard on hand in case this goes wrong.
+
 
 ## Clone repository
 
