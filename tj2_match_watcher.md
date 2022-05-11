@@ -45,7 +45,7 @@ A few dead seconds at the beginning of the bag wasn't a problem anyway.
 
 This package also contains scripts for playing match bags. The best way to run them is with the `tj2_ros/scripts/play_match_bag.sh` and `tj2_ros/scripts/play_minimal_match_bag.sh` script.
 
-Download the bag files from here [LINK PENDING DOESN'T WORK YET]((https://i.kym-cdn.com/photos/images/newsfeed/002/203/505/797.png)).
+Download the bag files from here [LINK PENDING DOESN'T WORK YET](https://i.kym-cdn.com/photos/images/newsfeed/002/203/505/797.png).
 
 Create a directory under `tj2_match_watcher` called `bags` and put them there.
 In a new tab run `roscore`.
