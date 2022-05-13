@@ -2,6 +2,10 @@
 This package contains launch files and settings for the two LIDAR units.
 It also launches a node that merges the two LIDARs into one laser scan message.
 
+[As noted in the tj2_description wiki page](https://github.com/frc-88/tj2_ros/wiki/tj2_description), the lasers locations are defined at dextra_laser_link and sinistra_laser_link.
+
+![alt text](laser-layout-2022-05-13_15-15-21.png "Laser layout")
+
 The three launch files used are
 
 | Launch file | Description

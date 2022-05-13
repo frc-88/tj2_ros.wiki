@@ -1,5 +1,20 @@
 
-This package defines the sensor and actuator locations in space. It also defines the robot's physical boundaries for collision detection (we don't do this currently).
+This package defines the sensor and actuator locations in space. 
+It also defines the robot's physical boundaries for collision detection (we don't do this currently).
+
+![alt text](description-layout-2022-05-13_15-17-59.png "TF tree layout")
+
+This package tells where various algorithms should do math relative to.
+amcl requires you to define where the laser sensors are located on your robot.
+We defined two transform frames (TFs) dextra_laser_link and sinistra_laser_link for this.
+We need to calculate the distance between the turret and the center goal, so we use the turret_link transform frame.
+This is also useful for visualizing what the robot was doing during the match. Here's a playback of the climber arms running a climb routine:
+
+![alt text](description-demo-2022-05-13_15.06.28.gif "Climb routine")
+
+and another showing which way the turret thought it was pointing:
+
+![alt text](description-demo-2022-05-13_15.08.39.gif "Shooting and moving")
 
 This is the launch file that kicks everything off:
 
@@ -60,3 +75,4 @@ The two nodes that run the show are `joint_state_publisher` and `robot_state_pub
     <node pkg="tf" type="static_transform_publisher" name="tilt_to_camera" args="0.017000 0 0   0 0 0 1 camera_tilt_link camera_link 20" />
 </launch>
  ```
+ 
