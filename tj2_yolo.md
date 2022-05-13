@@ -1,4 +1,4 @@
-The package hosts the interface between ROS and YOLOv5 neural net.
+This package hosts the interface between ROS and YOLOv5 neural net.
 Its functions are,
 - Pass the RealSense color image to YOLOv5
 - Take the returned bounding box coordinates and find the average depth value in the corresponding depth image
