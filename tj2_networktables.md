@@ -11,7 +11,7 @@ tj2_networktables_node.py is a Python based node that sends diagnostics data fro
 The plumbing between the roboRIO and the Jetson.
 
 This node is started from this file:
-[tj2_networktables/launch/tj2_networktables.launch](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_networktables/launch/tj2_networktables.launch)
+[tj2_networktables/launch/tj2_networktables.launch](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_networktables/launch/tj2_networktables.launch)
 
 ```xml
         <node name="tj2_networktables" pkg="tj2_networktables" type="tj2_networktables" output="screen" required="false">
@@ -157,10 +157,10 @@ Now when tj2_networktables is running and the roboRIO is connected via networkta
 
 # tj2_networktables_node.py
 
-The source code for this node is here: [tj2_networktables/scripts/tj2_networktables_node.py](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_networktables/scripts/tj2_networktables_node.py)
+The source code for this node is here: [tj2_networktables/scripts/tj2_networktables_node.py](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_networktables/scripts/tj2_networktables_node.py)
 
 and is started from this file:
-[tj2_networktables/launch/tj2_networktables.launch](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_networktables/launch/tj2_networktables.launch)
+[tj2_networktables/launch/tj2_networktables.launch](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_networktables/launch/tj2_networktables.launch)
 
 ```xml
         <node name="tj2_networktables_watcher" pkg="tj2_networktables" type="tj2_networktables_node.py" output="screen" required="false">

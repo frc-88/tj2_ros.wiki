@@ -2,7 +2,7 @@ This package manages the drivers that connect to the RealSense L515 camera
 
 This is the launch file that kicks everything off:
 
-[tj2_camera/launch/tj2_camera.launch](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_camera/launch/tj2_camera.launch)
+[tj2_camera/launch/tj2_camera.launch](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_camera/launch/tj2_camera.launch)
 
 
 It's called from the tj2_bringup package via this line:

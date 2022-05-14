@@ -10,9 +10,9 @@ The three launch files used are
 
 | Launch file | Description
 |---|---
-[tj2_rplidar/launch/sinistra_laser.launch](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_rplidar/launch/sinistra_laser.launch)|Left laser
-[tj2_rplidar/launch/dextra_laser.launch](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_rplidar/launch/dextra_laser.launch)|Right laser
-[tj2_rplidar/launch/laser_combiner.launch](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_rplidar/launch/laser_combiner.launch)|Laser scan merger
+[tj2_rplidar/launch/sinistra_laser.launch](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_rplidar/launch/sinistra_laser.launch)|Left laser
+[tj2_rplidar/launch/dextra_laser.launch](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_rplidar/launch/dextra_laser.launch)|Right laser
+[tj2_rplidar/launch/laser_combiner.launch](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_rplidar/launch/laser_combiner.launch)|Laser scan merger
 
 It's called from the tj2_bringup package via these lines:
 

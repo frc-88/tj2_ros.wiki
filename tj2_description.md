@@ -18,7 +18,7 @@ and another showing which way the turret thought it was pointing:
 
 This is the launch file that kicks everything off:
 
-[tj2_description/launch/tj2_description_2022_robot.launch](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_description/launch/tj2_description_2022_robot.launch)
+[tj2_description/launch/tj2_description_2022_robot.launch](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_description/launch/tj2_description_2022_robot.launch)
 
 It's called from the tj2_bringup package via this line:
 
@@ -26,7 +26,7 @@ It's called from the tj2_bringup package via this line:
 
 The two nodes that run the show are `joint_state_publisher` and `robot_state_publisher`. They read this file to build a model of the robot:
 
-[tj2_description/urdf/2022-robot.urdf.xml](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_description/urdf/2022-robot.urdf.xml)
+[tj2_description/urdf/2022-robot.urdf.xml](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_description/urdf/2022-robot.urdf.xml)
 
 ```xml
     <arg name="model" default="$(find tj2_description)/urdf/2022-robot.urdf.xml"/>
@@ -53,9 +53,9 @@ The two nodes that run the show are `joint_state_publisher` and `robot_state_pub
 
  `tj2_networktables` takes joint positions reported by the roboRIO and publishes them on topics defined in this config file:
 
- [tj2_description/config/2022_robot_joints.yaml](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_description/config/2022_robot_joints.yaml)
+ [tj2_description/config/2022_robot_joints.yaml](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_description/config/2022_robot_joints.yaml)
 
- `tj2_description_node` subscribes to these topics and maps them to the correct joints defined in [2022-robot.urdf.xml](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/tj2_description/urdf/2022-robot.urdf.xml). This is done this way because the roboRIO transmits joint positions mapped by index. This config file provides `tj2_networktables` a mapping between index and topic name. It also provides `tj2_description_node` a mapping from topic name to URDF joint name. Joints are mapped by indexed on the roboRIO because for a previous protocol we tried, it was more efficient to transmit the joint's index instead of the full joint name every time.
+ `tj2_description_node` subscribes to these topics and maps them to the correct joints defined in [2022-robot.urdf.xml](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_description/urdf/2022-robot.urdf.xml). This is done this way because the roboRIO transmits joint positions mapped by index. This config file provides `tj2_networktables` a mapping between index and topic name. It also provides `tj2_description_node` a mapping from topic name to URDF joint name. Joints are mapped by indexed on the roboRIO because for a previous protocol we tried, it was more efficient to transmit the joint's index instead of the full joint name every time.
  
 ```xml
     <group ns="tj2" >

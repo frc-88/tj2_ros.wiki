@@ -89,7 +89,7 @@ An important note is the C++ version doesn't accept the same model format as the
 This is notable when tracking fast moving objects.
 
 The C++ version requires the TorchScript format. 
-This script does the conversion: [dataset_builder/cargo_2022/export.py](https://github.com/frc-88/tj2_ros/blob/ship/2022-robot/dataset_builder/cargo_2022/export.py)
+This script does the conversion: [dataset_builder/cargo_2022/export.py](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/dataset_builder/cargo_2022/export.py)
 
 # get_depth_from_detection
 
