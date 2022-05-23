@@ -104,6 +104,164 @@ Notice how there's always a decent spread of particles but not too far from the 
 The spread grows the faster the robot moves and the more it turns.
 The robot is able to recover crashing into walls and other robots because there's always a collection of particles in the true position the filter can start to weigh more highly.
 
+# Creating a new map
+
+Follow the headings in this order:
+- Either do "From bag" or "Live method"
+- Move on to "Map prep"
+- Then "Set the center waypoint"
+- Then "Build probability maps"
+
+## From bag
+
+- Log into the Jetson: `ssh -i ~/.ssh/tj2_porygon tj2@10.0.88.44 -p 5810`
+- `rosservice call /tj2/set_slam_mode "{mode: idle}"`
+- `roslaunch tj2_laser_slam record_laser.launch`
+- Drive the robot around the room
+- Press control-C to stop the bag recording
+- The bag will be under `/media/storage/bags/laser_??` where ?? is the current date and time
+
+- Copy the bag to `tj2_ros/tj2_laser_slam/bags`:
+    - Via command line:
+        - `scp -i ~/.ssh/tj2_porygon -P 5810 tj2@10.0.88.44:/media/storage/bags/laser_?? ~/tj2_ros/tj2_laser_slam/bags`
+    - Via Ubuntu file explorer:
+        - Open file explorer:
+        ![alt text](file_explorer.png "file explorer")
+
+        - Click `+ Other Locations`
+        ![alt text](other_locations.png "other locations")
+
+        - Click the `Enter server address...` box
+        ![alt text](connect_to_server.png "connect to server")
+
+        - Type: `sftp://tj2@10.0.88.44:5810/`
+        - Navigate to `/home/tj2/tj2_ros/tj2_laser_slam/bags`
+        - Select the bag you just generated and drag it to a folder on your local machine.
+        - Move this to `tj2_ros/tj2_laser_slam/bags` on your local machine.
+
+- Open 3 new terminal windows on your local machine
+- In window #1, run `roscore`
+- In window #2, run:
+    `roslaunch tj2_laser_slam slam_from_bag.launch bag_name:=laser_<today’s date>.bag map_name:=<a descriptive map name>`
+
+    !! Don't just copy this command !!
+
+    I usually put a descriptive name for `<a descriptive map name>`. 
+    Usually the location and a date. 
+    For example: `br-114-03-29-2022`.
+    Omit the file extension. No spaces or special characters.
+- In window #3, run:
+    `rviz -d ~/tj2_ros/tj2_viz/rviz/standard.rviz`
+- Switch back to window #2 and press space to start the bag
+- Ensure the map is being created successfully in rviz
+- When the bag file ends, press ctrl-C and the map saver will start
+- When map saver is done, the path of the new map will be displayed. It will be under ~/tj2_ros/tj2_laser_slam/maps
+- Copy the map to the Jetson: `~/tj2_ros/install/upload.sh 10.0.88.35 ~/.ssh/tj2_porygon2 n`
+
+## Live method
+
+- Log into the Jetson: `ssh -i ~/.ssh/tj2_porygon tj2@10.0.88.44 -p 5810`
+- `rosservice call /tj2/set_slam_mode "{mode: mapping, map_name: <a descriptive map name>}"`
+
+    !! Don't just copy this command !!
+
+    I usually put a descriptive name for `<a descriptive map name>`. 
+    Usually the location and a date. 
+    For example: `br-114-03-29-2022`.
+    Omit the file extension. No spaces or special characters.
+- Drive the robot around the room after gmapping signals that it's running.
+- Open a new terminal and run `source ~/tj2_ros/scripts/set_client.sh <interface name> 10.0.88.35`
+    - Replace `<interface name>` with the networking device that you're using the to connect to the robot.
+    - This can be found with this command: `ip route | grep 10.0.88.*`
+    - My output is:
+    ```
+    default via 10.0.88.129 dev wlp4s0 proto dhcp metric 20600 
+    10.0.88.0/24 dev wlp4s0 proto kernel scope link src 10.0.88.180 metric 600
+    ```
+    - I would select `wlp4s0` as the `<interface name>`
+- Then run `rviz -d ~/tj2_ros/tj2_viz/rviz/standard.rviz`
+- Ensure the map is being created successfully in rviz
+- After map is done, in the terminal logged into the Jetson, run: `sudo systemctl stop roslaunch.service`
+- When map saver is done, the path of the new map will be displayed. It will be under ~/tj2_ros/tj2_laser_slam/maps
+    - You can view map_saver's output with `~/tj2_ros/scripts/tail-session.sh`
+
+## Map prep
+
+- Edit the new map: `nano ~/tj2_ros/tj2_laser_slam/maps/<a descriptive map name>.yaml`
+    - Note the addition of `.yaml`
+- Remove the full map path:
+    <table>
+    <tr>
+    <td> Example before </td> <td> Example After </td>
+    </tr>
+    <tr>
+    <td> 
+    
+    ```yaml
+    image: /home/benjamin/ros_ws/src/tj2_ros/tj2_laser_slam/maps/br-114-03-29-2022.pgm
+    resolution: 0.050000
+    origin: [-15.000000, -15.000000, 0.000000]
+    negate: 0
+    occupied_thresh: 0.65
+    free_thresh: 0.196
+    ```
+    
+    </td>
+    <td>
+
+
+    ```yaml
+    image: br-114-03-29-2022.pgm
+    resolution: 0.050000
+    origin: [-15.000000, -15.000000, 0.000000]
+    negate: 0
+    occupied_thresh: 0.65
+    free_thresh: 0.196
+    ```
+    
+
+    </td>
+    </tr>
+    </table>
+
+- Press control-S to save
+- Press control-X to exit
+
+<br>
+
+- On your local machine, open the file `tj2_ros/scripts/startup.sh`
+- Edit the environment variable `ROS_MAP_NAME` to use your new map. 
+    - For example: `export ROS_MAP_NAME=br-114-03-29-2022`
+- Save the file
+- Upload these changes to the Jetson: `~/tj2_ros/install/upload.sh 10.0.88.44 ~/.ssh/tj2_porygon y`
+    - Note the inclusion of `y`. This indicates we want roslaunch to restart after the upload is complete.
+- After roslaunch is up, check rviz that your map loaded correctly. You can check its progress with `~/tj2_ros/scripts/tail-session.sh`
+
+## Set the center waypoint
+
+- Ensure the robot has localized within the map. Use the "set 2d pose estimate" button in rviz
+
+    ![alt text](set_pose_2d.png "connect to server")
+
+    - Click and drag on a location to set position and orientation
+    - It may take some guess work to find the robot's starting position.
+    - It doesn't need to be exact. If it's close enough, the robot will converge on the true position quickly.
+
+- Drive to any point around the center waypoint to be
+- Run this command on the Jetson: `~/tj2_ros/scripts/set_robot_waypoint.sh point1`
+- Drive to a point on the other side of the center waypoint as close to 180 degrees on the same radius as possible
+- Run this command on the Jetson: `~/tj2_ros/scripts/set_robot_waypoint.sh point2`
+- Drive the robot such that it is parallel to the hangar (this marks where zero degrees would be on the real field)
+- Run this command on the Jetson: `~/tj2_ros/scripts/set_robot_waypoint.sh point3`
+- `cd ~/tj2_ros/playground/field_map_util`
+- `python3 average_center_waypoint.py <a descriptive map name> point1 point2 point3`
+
+## Build probability maps
+
+- `cd ~/tj2_ros/playground/field_map_util`
+- `python3 build_probability_map.py rapid-react-2022 <a descriptive map name> -d recorded_data_manual.csv --draw-field-elements`
+    - replace `<a descriptive map name>` with your map name
+- Restart roslaunch to load these new maps and waypoints: `sudo systemctl restart roslaunch.service`
 
 # How mode switching works
 
