@@ -323,3 +323,130 @@ Some issues we need to address if we want this to competitively viable are:
 - Why is ROS off by 1..3 degrees when compared to the Limelight?
 - What is our actual probability while we're shooting and how should we adjust our stationary probability?
 - Improve the response time of cargo marauding so we don't accidently score opponent cargo
+
+# Recording new a TOF table
+
+For new robots, this is the procedure for generating a new distance to time-of-flight function.
+
+## Initial setup
+
+Start a fresh data file `~/tj2_ros/tj2_target/config/recorded_data.csv`
+It's all recorded in git, so if you delete it, that's ok.
+Start a new file by running:
+`mv ~/tj2_ros/tj2_target/config/recorded_data.csv ~/tj2_ros/tj2_target/config/recorded_data.csv.bak`
+
+A new file will be created if a new value is recorded or the program is restarted.
+
+Restart the program to create new file:
+
+`sudo systemctl restart roslaunch.service`
+
+Wait for the program to come back. Ensure tj2_target is running by executing:
+
+`rosnode info /tj2/tj2_target`
+
+The output should look something like this:
+
+```
+Node [/tj2/tj2_target]
+Publications: 
+ * [...some stuff goes here...]
+
+Subscriptions: 
+ * [...some stuff goes here...]
+
+Services: 
+ * [...some stuff goes here...]
+
+contacting node http://xx:xxxxxx/ ...
+Pid: xxxxxx
+Connections:
+ * topic: /rosout
+    * to: /rosout
+    * direction: outbound (xxxxxx - xxx.xxx.xxx.xxx:xxxxx) [8]
+    * transport: TCPROS
+
+```
+
+Ensure the robot is localized. Open rviz and use the 2D Pose Estimate tool.
+
+Check that the published distance and angle look right. 
+Open shuffleboard and set the host to 10.0.88.44:5800.
+Look for the entries `target/distance_in` (distance in inches) and `target/heading_deg` (angle in degrees).
+Observe that they move correctly relative to the center waypoint.
+
+## Start recording
+
+Run the following commands:
+
+
+Line the robot up to the closest point we shoot from.
+If the limelight or ROS targeting are in use, no further configuration is required.
+Otherwise, manually angle the robot (with the turret fixed at zero degrees) and adjust the 
+flywheel speed until the shots make it in.
+
+To record flywheel speeds run this command:
+
+`rosservice call /tj2/record_flywheel "{value: 1000}"`
+
+Replace `1000` with the flywheel RPM used.
+
+Shoot some shots. Record each shot with a slow motion video camera.
+Time-of-flight is defined from when the robot receives the command to shoot to when the ball
+crosses the ring of the goal.
+In the video use the time between when the ball first starts moving inside the robot
+to when it crosses into the goal.
+
+Record this value by running:
+
+`rosservice call /tj2/record_tof "{value: 1.0}"`
+
+`value` is in seconds.
+
+Ensure your values are being recorded by running:
+
+`tail ~/tj2_ros/tj2_target/config/recorded_data.csv`
+
+If at least 10 shots were made at one location, record the number of shots that made it in:
+
+`rosservice call /tj2/record_probability "{value: 1.0}"`
+
+`value` is a probability out of 1.
+
+## Prepping the data
+
+Run this to generate a TOF table. It will be under `~/tj2_ros/tj2_target/config/time_of_flight.csv
+
+`rosservice call /tj2/convert_to_tof_file`
+
+## Generate TOF constants
+
+Run the following:
+
+`cd ~/tj2_ros/playground/target_utils`
+`python3 tof_plotter.py`
+
+The output should look something like this:
+
+```
+Loading tof table from ~/tj2_ros/tj2_target/config/time_of_flight.csv
+---------
+TOF fit constants:
+tof_a_const = 0.13722855
+tof_b_const = 0.68763185
+---------
+```
+
+If you downloaded this file onto your local machine and have tj2_ros setup,
+you can run this:
+
+`cd ~/tj2_ros/playground/target_utils`
+`python3 tof_plotter.py show`
+
+This will display the fitted plot.
+
+Copy the values for `tof_a_const` and `tof_b_const` into 
+`~/tj2_ros/playground/target_utils/target_config.yaml`.
+Make this change locally on your development workstation and upload the file using the upload script.
+
+Restart roslaunch.service to apply these changes.
