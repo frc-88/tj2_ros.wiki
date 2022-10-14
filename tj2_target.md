@@ -382,7 +382,7 @@ Observe that they move correctly relative to the center waypoint.
 ## Start recording
 
 Line the robot up to the closest point we shoot from.
-If the limelight or ROS targeting are in use, no further configuration is required.
+If the limelight or ROS targeting are in use, no further adjustment is required.
 Otherwise, manually angle the robot (with the turret fixed at zero degrees) and adjust the 
 flywheel speed until the shots make it in.
 
@@ -390,7 +390,8 @@ To record flywheel speeds run this command:
 
 `rosservice call /tj2/record_flywheel "{value: 1000}"`
 
-Replace `1000` with the flywheel RPM used.
+Replace `1000` with the flywheel RPM used. This part is optional as it's not used to generate
+the TOF table.
 
 Shoot some shots. Record each shot with a slow motion video camera.
 Time-of-flight is defined from when the robot receives the command to shoot to when the ball
@@ -413,6 +414,8 @@ If at least 10 shots were made at one location, record the number of shots that 
 `rosservice call /tj2/record_probability "{value: 1.0}"`
 
 `value` is a probability out of 1.
+
+Drive the robot to the next location and repeat the recording process.
 
 ## Prepping the data
 
