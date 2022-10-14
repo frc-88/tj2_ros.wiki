@@ -328,10 +328,14 @@ Some issues we need to address if we want this to competitively viable are:
 
 For new robots, this is the procedure for generating a new distance to time-of-flight function.
 
+Unless otherwise specified, all commands are to be run on the Jetson.
+
 ## Initial setup
 
-Start a fresh data file `~/tj2_ros/tj2_target/config/recorded_data.csv`
-It's all recorded in git, so if you delete it, that's ok.
+Log into the Jetson via SSH.
+
+Start a fresh data file. It's all recorded in git, so if you delete it, that's ok.
+
 Start a new file by running:
 `mv ~/tj2_ros/tj2_target/config/recorded_data.csv ~/tj2_ros/tj2_target/config/recorded_data.csv.bak`
 
@@ -377,9 +381,6 @@ Observe that they move correctly relative to the center waypoint.
 
 ## Start recording
 
-Run the following commands:
-
-
 Line the robot up to the closest point we shoot from.
 If the limelight or ROS targeting are in use, no further configuration is required.
 Otherwise, manually angle the robot (with the turret fixed at zero degrees) and adjust the 
@@ -418,6 +419,14 @@ If at least 10 shots were made at one location, record the number of shots that 
 Run this to generate a TOF table. It will be under `~/tj2_ros/tj2_target/config/time_of_flight.csv
 
 `rosservice call /tj2/convert_to_tof_file`
+
+## Save the data locally
+
+Download the files we made to your local workstation.
+
+Run this command on your local machine:
+
+`scp -i ~/.ssh/tj2_porygon -P 5810 -R tj2@10.0.88.44:/home/tj2/tj2_ros/tj2_target/config/ ~/tj2_ros/tj2_target/config/`
 
 ## Generate TOF constants
 
