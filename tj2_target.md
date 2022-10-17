@@ -453,6 +453,7 @@ If you downloaded this file onto your local machine and have tj2_ros setup,
 you can run this:
 
 `cd ~/tj2_ros/playground/target_utils`
+
 `python3 tof_plotter.py show`
 
 This will display the fitted plot.
