@@ -435,8 +435,10 @@ Run this command on your local machine:
 
 Run the following:
 
-`cd ~/tj2_ros/playground/target_utils`
-`python3 tof_plotter.py`
+```
+cd ~/tj2_ros/playground/target_utils
+python3 tof_plotter.py
+```
 
 The output should look something like this:
 
