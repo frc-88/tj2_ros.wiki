@@ -254,13 +254,13 @@ Follow the headings in this order:
 - Drive the robot such that it is parallel to the hangar (this marks where zero degrees would be on the real field)
 - Run this command on the Jetson: `~/tj2_ros/scripts/set_robot_waypoint.sh point3`
 - `cd ~/tj2_ros/playground/field_map_util`
-- `python3 average_center_waypoint.py <a descriptive map name> point1 point2 point3`
+- `python3 average_center_waypoint.py <name of your map> point1 point2 point3`
 
 ## Build probability maps
 
 - `cd ~/tj2_ros/playground/field_map_util`
-- `python3 build_probability_map.py rapid-react-2022 <a descriptive map name> -d recorded_data_manual.csv --draw-field-elements`
-    - replace `<a descriptive map name>` with your map name
+- `python3 build_probability_map.py rapid-react-2022 <name of your map> -d recorded_data_manual.csv`
+    - replace `<name of your map>` with your map name
 - Restart roslaunch to load these new maps and waypoints: `sudo systemctl restart roslaunch.service`
 
 # How mode switching works
