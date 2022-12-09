@@ -207,6 +207,8 @@ Symlink this folder to the home folder:
 
 ## Push image
 
+https://hub.docker.com/repository/docker/woz4tetra/tj2_ros
+
 - Log in to Docker Hub: `sudo docker login -u woz4tetra`
 - `sudo docker tag <image_id> woz4tetra/tj2_ros:latest`
 - `sudo docker push woz4tetra/tj2_ros:latest`
