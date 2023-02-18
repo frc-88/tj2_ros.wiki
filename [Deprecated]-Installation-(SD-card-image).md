@@ -1,3 +1,4 @@
+# THIS PAGE IS DEPRECATED
 
 # SD card Installation
 
