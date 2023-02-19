@@ -147,13 +147,14 @@ wifi.powersave = 2
 
 ## Clone repository
 
+### git lfs
+
+- `sudo apt-get install git-lfs`
+
+### Download
+
 On your local machine, run these commands.
 
-- Prioritize wifi:
-```
-sudo ifmetric wlan0 0
-sudo ifmetric eth0 750
-```
 - cd ~
 - `git clone https://github.com/frc-88/tj2_ros.git`
 - `cd tj2_ros`
