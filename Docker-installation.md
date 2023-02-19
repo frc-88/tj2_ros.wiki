@@ -1,7 +1,5 @@
 # Jetson host setup
 
-If you don't have access to the SD card backup or need to start from scratch, follow these steps.
-
 Unless otherwise stated, these commands are to be run on the Jetson.
 
 I recommend running all of these commands inside of a tmux session in case of network dropouts:
@@ -11,7 +9,11 @@ I recommend running all of these commands inside of a tmux session in case of ne
 
 ## Jetson initial setup
 
-[Follow this guide from NVidia](https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-devkit)
+[Use the SDK Manager from NVidia](https://developer.nvidia.com/drive/sdk-manager)
+
+If you bought your Jetson from Seeed Studio, you'll want to follow [these instructions](https://wiki.seeedstudio.com/Tutorial-of-A20X-Carrier-Boards/#flashing-via-command-line)
+
+Mine didn't come with an SD card. I had to use these [deprecated scripts](https://github.com/jetsonhacks/bootFromExternalStorage)
 
 Setup options:
 - username: tj2
@@ -22,27 +24,18 @@ Setup options:
 After rebooting, try ssh: `ssh tj2@somecomputername.local` <br>
 Install openssh server if it doesn’t work: `sudo apt-get install openssh-server -y`
 
+
 ## Apt refresh + basic packages
-- `sudo apt update`
-- `sudo apt upgrade`
-- `sudo apt autoremove`
-- `sudo apt install nano tmux curl htop`
+- `sudo apt-get update`
+- `sudo apt-get upgrade`
+- `sudo apt-get autoremove`
+- `sudo apt-get install apt-utils nano tmux curl htop`
 - `sudo reboot`
 
 ## Add to sudo group
-- usermod -aG sudo $USER
-- sudo visudo
-- If vim opens,
-  - Press a to enter edit mode
-  - Add the following line to the file: <br>`tj2  ALL=(ALL) NOPASSWD:ALL`
-  - Press esc
-  - Type `:x`
-  - Press enter
-- If nano opens,
-  - Add the following line to the file: <br>`tj2  ALL=(ALL) NOPASSWD:ALL`
-  - Press ctrl-S then ctrl-X
-- Log out with ctrl-D
-- Log in and try `sudo su`
+- `sudo usermod -aG sudo $USER`
+- `echo '%sudo ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers`
+- Log out and back in. Try `sudo su`
 - If no password prompt appears, these steps worked
 
 ## SSH setup
@@ -106,16 +99,19 @@ The FRC FMS blocks port 22 along with others. See [Table 9-5](https://firstfrc.b
 - Type `port 22` and press enter
 - Uncomment this line (remove the "#" at the start of the line)
 - Replace `Port 22` with `Port 5810`
-- `sudo /sbin/iptables -A INPUT -m state --state NEW -m tcp -p tcp --dport 5810 -j ACCEPT`
-- `sudo /sbin/iptables-save > /etc/iptables/rules.v4`
-- `sudo /sbin/ip6tables-save > /etc/iptables/rules.v6`
-- `sudo reboot`
+- `sudo su`
+- `apt-get install iptables-persistent ifmetric`
+- `/sbin/iptables -A INPUT -m state --state NEW -m tcp -p tcp --dport 5810 -j ACCEPT`
+- `/sbin/iptables-save > /etc/iptables/rules.v4`
+- `/sbin/ip6tables-save > /etc/iptables/rules.v6`
+- `reboot`
 
 ## Static IP assignment
 
 - `sudo nano /etc/network/interfaces`
 - Edit contents:
-```auto eth0
+```
+auto eth0
 iface eth0 inet static 
   address 10.TE.AM.XX
   netmask 255.255.255.0
@@ -133,6 +129,18 @@ unmanaged-devices=mac:00:11:22:33:44:55;
 ```
 - Replace `mac:00:11:22:33:44:55` with the MAC address of the Jetson's ethernet adapter.
 - You can find the MAC address of eth0 with this command: `ip -o link show |cut -d ' ' -f 2,20 | grep eth0`
+
+### Disable wifi power saving
+
+https://unix.stackexchange.com/questions/269661/how-to-turn-off-wireless-power-management-permanently
+
+- `sudo nano /etc/NetworkManager/conf.d/default-wifi-powersave-on.conf`
+- Change mode 3 to mode 2:
+```
+[connection]
+wifi.powersave = 2
+```
+
 - `sudo systemctl restart network`  This will kill your SSH session. Alternatively, you can run `sudo reboot`
 - Have a display and keyboard on hand in case this goes wrong.
 
@@ -141,11 +149,16 @@ unmanaged-devices=mac:00:11:22:33:44:55;
 
 On your local machine, run these commands.
 
+- Prioritize wifi:
+```
+sudo ifmetric wlan0 0
+sudo ifmetric eth0 750
+```
 - cd ~
 - `git clone https://github.com/frc-88/tj2_ros.git`
+- `cd tj2_ros`
 - If you want the code that ran during the 2022 worlds event, run this command: `git checkout worlds-2022`
-- For our test bot Diffy Jr's code, run this command: `git checkout diffyjr`
-- Development code for our 2023 robot is here: `git checkout main`
+- Development code for our 2023 robots is here: `git checkout charged-up-2023`
 
 ## Upload code
 
@@ -154,6 +167,9 @@ Run this command on your local machine:
 `~/tj2_ros/install/upload.sh somecomputername.local ~/.ssh/somecomputername n` (use the Jetson's IP address instead of somecomputername.local if that doesn't work)
 
 ## External SSD
+
+Skip if external SSD is the primary boot drive.
+
 [Based on this guide](https://www.techrepublic.com/article/how-to-properly-automount-a-drive-in-ubuntu-linux/)
 
 - `sudo mkdir /media/storage`
@@ -171,9 +187,15 @@ Put UUID in fstab (paste at the end of the file):
 Example:
 `UUID=8529c243-f0ed-47e8-8d89-1175182782fc /media/storage    auto nosuid,nodev,nofail,x-gvfs-show 0 0`
 
+## No external SSD
+
+If external SSD is the primary boot drive, create the storage folder:
+
+- `sudo mkdir -p /media/storage`
+
 # Setup Docker
 
-## Install pre-built ros_ws
+## Install pre-built ros_ws (optional)
 
 Obtain the following file and put it on your local machine:
 - tj2_ros_ws.tar.gz
@@ -188,16 +210,20 @@ Symlink this folder to the home folder:
 
 ## Install docker dependencies
 
-- `sudo ~/tj2_ros/docker/install_docker_dependencies.sh`
+- `sudo ~/tj2_ros/scripts/prioritize_wifi.sh`
+- `sudo ~/tj2_ros/docker/native/install_docker_dependencies`
 
 ## Pull image
 
+- `sudo groupadd docker`
+- `sudo usermod -aG docker ${USER}`
+- `docker run hello-world`  If this fails, a reboot may help.
 - `sudo ~/tj2_ros/scripts/prioritize_wifi.sh`
-- `sudo docker pull woz4tetra/tj2_ros:latest`
+- `~/tj2_ros/docker/native/import_container`
 
-## Ensure ros_ws is built
+## Build ros_ws
 
-- `sudo ~/tj2_ros/docker/native/post_build.sh`
+- `~/tj2_ros/docker/native/post_build`
 
 ## Install systemd
 
@@ -206,6 +232,8 @@ Symlink this folder to the home folder:
 - Watch the docker logs with `~/tj2_ros/scripts/tail-session.sh` or `docker logs -f tj2_ros`
 
 ## Push image
+
+If you've rebuilt the docker image locally,
 
 https://hub.docker.com/repository/docker/woz4tetra/tj2_ros
 
