@@ -241,3 +241,27 @@ https://hub.docker.com/repository/docker/woz4tetra/tj2_ros
 - Log in to Docker Hub: `sudo docker login -u woz4tetra`
 - `sudo docker tag <image_id> woz4tetra/tj2_ros:latest`
 - `sudo docker push woz4tetra/tj2_ros:latest`
+
+# Set which robot you're using
+
+On your local machine:
+
+- `touch ~/tj2_ros/scripts/startup.sh`
+- Edit the file to contain `ROBOT` and `ROS_MAP_NAME`
+- Example:
+```bash
+export ROBOT=diffyjr
+export ROS_MAP_NAME=charged-up-2023
+```
+
+# Setup shortcuts
+
+- Add the new machine's name to `shortcuts/lib/get-ip.sh` and `shortcuts/lib/get-key.sh` as a new case statement
+- Now you can run 
+
+    `~/tj2_ros/shortcuts/upload somecomputername n`
+
+    Instead of 
+    
+    `~/tj2_ros/install/upload.sh somecomputername.local ~/.ssh/somecomputername n`
+
