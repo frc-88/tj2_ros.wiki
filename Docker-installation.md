@@ -144,6 +144,20 @@ wifi.powersave = 2
 - `sudo systemctl restart network`  This will kill your SSH session. Alternatively, you can run `sudo reboot`
 - Have a display and keyboard on hand in case this goes wrong.
 
+## Disable desktop
+
+This reduces boot times by ~15 seconds.
+
+https://forums.developer.nvidia.com/t/how-to-boot-jetson-nano-in-text-mode/73636
+
+- `sudo systemctl set-default multi-user.target`
+
+To re-enable the desktop:
+- `sudo systemctl set-default graphical.target`
+
+To start the desktop manually after logging into the CLI:
+- `sudo systemctl start gdm3.service`
+
 
 ## Clone repository
 
