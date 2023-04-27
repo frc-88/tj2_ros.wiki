@@ -208,6 +208,12 @@ If external SSD is the primary boot drive, create the storage folder:
 
 - `sudo mkdir -p /media/storage`
 
+## Set ZED udev rules
+
+Run the following script:
+
+- `~/tj2_ros/scripts/setup_zed_udev-rules.sh`
+
 # Setup Docker
 
 ## Install pre-built ros_ws (optional)
