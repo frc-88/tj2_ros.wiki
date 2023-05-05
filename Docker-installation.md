@@ -3,6 +3,7 @@
 Unless otherwise stated, these commands are to be run on the Jetson.
 
 I recommend running all of these commands inside of a tmux session in case of network dropouts:
+
 - Create tmux session: `tmux new -s build`
 - Hide tmux session: ctrl-B D
 - Reattach tmux session: `tmux a -t build`
@@ -16,6 +17,7 @@ If you bought your Jetson from Seeed Studio, you'll want to follow [these instru
 Mine didn't come with an SD card. I had to use these [deprecated scripts](https://github.com/jetsonhacks/bootFromExternalStorage)
 
 Setup options:
+
 - username: tj2
 - password: ???
 - hostname/computer name: somecomputername
@@ -24,8 +26,8 @@ Setup options:
 After rebooting, try ssh: `ssh tj2@somecomputername.local` <br>
 Install openssh server if it doesn’t work: `sudo apt-get install openssh-server -y`
 
-
 ## Apt refresh + basic packages
+
 - `sudo apt-get update`
 - `sudo apt-get upgrade`
 - `sudo apt-get autoremove`
@@ -33,6 +35,7 @@ Install openssh server if it doesn’t work: `sudo apt-get install openssh-serve
 - `sudo reboot`
 
 ## Add to sudo group
+
 - `sudo usermod -aG sudo $USER`
 - `echo '%sudo ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers`
 - Log out and back in. Try `sudo su`
@@ -65,6 +68,7 @@ REDACTED
 ```
 
 ### Setup SSH key directories
+
 - Copy `/home/${USER}/.ssh/somecomputername.pub` to `/home/${USER}/.ssh/authorized_keys`
   - `cp /home/${USER}/.ssh/somecomputername.pub /home/${USER}/.ssh/authorized_keys`
 - Copy `somecomputername` and `somecomputername.pub` to your local machine's `~/.ssh` directory. Ubuntu's file manager "Nautilus" has built in SFTP support. Google SFTP client and find a client that works for you.
@@ -72,12 +76,14 @@ REDACTED
 - Test the log in: `ssh -i ~/.ssh/somecomputername tj2@$somecomputername.local`
 
 ### Disable password login (optional)
+
 - `sudo nano /etc/ssh/sshd_config`
 - Search for `#PasswordAuthentication yes`
 - Change to `PasswordAuthentication no`
 - Save and restart the ssh service: `sudo service ssh restart`
 
 ### Already generated SSH keys
+
 - Upload keys to `~/.ssh` on the Jetson (make the directory if it doesn’t exist)
 - `cp somecomputername.pub authorized_keys`
 - Optionally disable password login:
@@ -110,23 +116,27 @@ The FRC FMS blocks port 22 along with others. See [Table 9-5](https://firstfrc.b
 
 - `sudo nano /etc/network/interfaces`
 - Edit contents:
+
 ```
 auto eth0
-iface eth0 inet static 
+iface eth0 inet static
   address 10.TE.AM.XX
   netmask 255.255.255.0
   gateway 10.TE.AM.1
 ```
+
 - Replace `10.TE.AM.XX` with the IP your router assigns the Jetson by default. For us, it's `10.0.88.44`.
 - Replace `10.TE.AM.1` with the IP of your router. For us it's `10.0.88.1`
 - Tell NetworkManager to not manage this device. `sudo nano /etc/NetworkManager/NetworkManager.conf`
 - Add the following to the file:
+
 ```[main]
 plugins=keyfile
 
 [keyfile]
 unmanaged-devices=mac:00:11:22:33:44:55;
 ```
+
 - Replace `mac:00:11:22:33:44:55` with the MAC address of the Jetson's ethernet adapter.
 - You can find the MAC address of eth0 with this command: `ip -o link show |cut -d ' ' -f 2,20 | grep eth0`
 
@@ -136,12 +146,13 @@ https://unix.stackexchange.com/questions/269661/how-to-turn-off-wireless-power-m
 
 - `sudo nano /etc/NetworkManager/conf.d/default-wifi-powersave-on.conf`
 - Change mode 3 to mode 2:
+
 ```
 [connection]
 wifi.powersave = 2
 ```
 
-- `sudo systemctl restart network`  This will kill your SSH session. Alternatively, you can run `sudo reboot`
+- `sudo systemctl restart network` This will kill your SSH session. Alternatively, you can run `sudo reboot`
 - Have a display and keyboard on hand in case this goes wrong.
 
 ## Disable desktop
@@ -153,11 +164,12 @@ https://forums.developer.nvidia.com/t/how-to-boot-jetson-nano-in-text-mode/73636
 - `sudo systemctl set-default multi-user.target`
 
 To re-enable the desktop:
+
 - `sudo systemctl set-default graphical.target`
 
 To start the desktop manually after logging into the CLI:
-- `sudo systemctl start gdm3.service`
 
+- `sudo systemctl start gdm3.service`
 
 ## Clone repository
 
@@ -193,14 +205,14 @@ Skip if external SSD is the primary boot drive.
 - `sudo chown -R :storage /media/storage`
 
 Locate UUID:
+
 - `sudo blkid`
-Example:
-`/dev/nvme0n1p1: LABEL="STORAGE" UUID="8529c243-f0ed-47e8-8d89-1175182782fc" TYPE="ext4" PARTUUID="d90144fe-feb9-43d5-b13f-0eb3d4161c6a"`
+  Example:
+  `/dev/nvme0n1p1: LABEL="STORAGE" UUID="8529c243-f0ed-47e8-8d89-1175182782fc" TYPE="ext4" PARTUUID="d90144fe-feb9-43d5-b13f-0eb3d4161c6a"`
 
 Put UUID in fstab (paste at the end of the file):
-- sudo nano /etc/fstab`
-Example:
-`UUID=8529c243-f0ed-47e8-8d89-1175182782fc /media/storage    auto nosuid,nodev,nofail,x-gvfs-show 0 0`
+
+- sudo nano /etc/fstab`Example:`UUID=8529c243-f0ed-47e8-8d89-1175182782fc /media/storage auto nosuid,nodev,nofail,x-gvfs-show 0 0`
 
 ## No external SSD
 
@@ -214,11 +226,23 @@ Run the following script:
 
 - `~/tj2_ros/scripts/setup_zed_udev-rules.sh`
 
+## Install ArduCam drivers
+
+```bash
+cd ~
+wget -O install_arducam_jetson.sh https://github.com/ArduCAM/MIPI_Camera/releases/download/v0.0.3/install_full.sh
+chmod +x install_arducam_jetson.sh
+./install_arducam_jetson.sh -m arducam
+```
+
+See this quick start guide for other arducam variants: https://docs.arducam.com/Nvidia-Jetson-Camera/Multi-Camera-CamArray/quick-start/#for-jetvariety-camera
+
 # Setup Docker
 
 ## Install pre-built ros_ws (optional)
 
 Obtain the following file and put it on your local machine:
+
 - tj2_ros_ws.tar.gz
 
 Move this file into `/media/storage` on the Jetson.
@@ -227,6 +251,7 @@ Example command. Substitute with your IP and SSH keys.
 - `scp -i ~/.ssh/tj2_porygon -P 5810 tj2_ros_ws.tar.gz tj2@10.0.88.44:/media/storage`
 
 Symlink this folder to the home folder:
+
 - `ln -s /media/storage/docker_ros_ws ~/docker_ros_ws`
 
 ## Install docker dependencies
@@ -238,7 +263,7 @@ Symlink this folder to the home folder:
 
 - `sudo groupadd docker`
 - `sudo usermod -aG docker ${USER}`
-- `docker run hello-world`  If this fails, a reboot may help.
+- `docker run hello-world` If this fails, a reboot may help.
 - `sudo ~/tj2_ros/scripts/prioritize_wifi.sh`
 - `~/tj2_ros/docker/native/import_container`
 
@@ -269,6 +294,7 @@ On your local machine:
 - `touch ~/tj2_ros/scripts/startup.sh`
 - Edit the file to contain `ROBOT` and `ROS_MAP_NAME`
 - Example:
+
 ```bash
 export ROBOT=diffyjr
 export ROS_MAP_NAME=charged-up-2023
@@ -277,11 +303,10 @@ export ROS_MAP_NAME=charged-up-2023
 # Setup shortcuts
 
 - Add the new machine's name to `shortcuts/lib/get-ip.sh` and `shortcuts/lib/get-key.sh` as a new case statement
-- Now you can run 
+- Now you can run
 
-    `~/tj2_ros/shortcuts/upload somecomputername n`
+  `~/tj2_ros/shortcuts/upload somecomputername n`
 
-    Instead of 
-    
-    `~/tj2_ros/install/upload.sh somecomputername.local ~/.ssh/somecomputername n`
+  Instead of
 
+  `~/tj2_ros/install/upload.sh somecomputername.local ~/.ssh/somecomputername n`
