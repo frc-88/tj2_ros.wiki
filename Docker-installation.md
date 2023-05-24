@@ -31,7 +31,7 @@ Install openssh server if it doesn’t work: `sudo apt-get install openssh-serve
 - `sudo apt-get update`
 - `sudo apt-get upgrade`
 - `sudo apt-get autoremove`
-- `sudo apt-get install apt-utils nano tmux curl htop`
+- `sudo apt-get install apt-utils nano tmux curl htop pmount`
 - `sudo reboot`
 
 ## Add to sudo group
