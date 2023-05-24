@@ -257,7 +257,7 @@ Symlink this folder to the home folder:
 ## Install docker dependencies
 
 - `sudo ~/tj2_ros/scripts/prioritize_wifi.sh`
-- `sudo ~/tj2_ros/docker/native/install_docker_dependencies`
+- `sudo ~/tj2_ros/docker/jetson/install_docker_dependencies`
 
 ## Pull image
 
@@ -265,11 +265,11 @@ Symlink this folder to the home folder:
 - `sudo usermod -aG docker ${USER}`
 - `docker run hello-world` If this fails, a reboot may help.
 - `sudo ~/tj2_ros/scripts/prioritize_wifi.sh`
-- `~/tj2_ros/docker/native/import_container`
+- `~/tj2_ros/docker/jetson/import_container`
 
 ## Build ros_ws
 
-- `~/tj2_ros/docker/native/post_build`
+- `~/tj2_ros/docker/jetson/build_tj2_ros`
 
 ## Install systemd
 

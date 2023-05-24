@@ -2,6 +2,7 @@ This package is where the magic happens ✨️.
 It's where compute our turret's target and implement our shoot-on-the-fly algorithm. The REV color sensor node also piggybacks on this package.
 
 The `tj2_target` node has several features that can be turned on and off in a config file. These were in use at worlds:
+
 - Shot correction based on the robot's velocity (shooting while moving)
 - Stationary shot probability - Compute probability of the shot based on historical map data
 - Moving shot probability - Compute probability of the shot based on robot acceleration
@@ -22,7 +23,7 @@ By the end of this method, all of the information shown in the diagram is proces
 
 The first step getting the target position.
 This is done with `get_target_waypoint`.
-Static points on the map are published on the `/tj2/waypoints` topic. 
+Static points on the map are published on the `/tj2/waypoints` topic.
 `tj2_target` stores publications on this topic to `self.waypoints` which is of type `dict`.
 This object maps names (or strings) to `PoseStamped` objects.
 See the [tj2_waypoints](https://github.com/frc-88/tj2_ros/wiki/tj2_waypoints) wiki for details.
@@ -41,7 +42,6 @@ We use ROS TF to do this.
 `tj2_networktables` is publishing a transform from `base_link` to `odom` as defined by our wheel odometry.
 
 `amcl` is publishing the transform between `odom` to `map` which is a correction for our odometry drift.
-
 
 On this line, we ask for the transformation from the `map` to `turret_tilt_link` frame and soon after transform the target waypoint into the `turret_tilt_link` frame
 
@@ -69,11 +69,11 @@ That math is done here with the call to `.heading()` and `.distance()`:
             self.publish_target(self.target_distance, self.target_heading, shot_probability)
 ```
 
-There's some weird things happening in this section. The first is `self.target_cosmic_ray_compensation`. 
-In our practice area, we saw the turret was consistently off by 1..3 degrees when compared to the limelight no matter where we shot on the field. 
+There's some weird things happening in this section. The first is `self.target_cosmic_ray_compensation`.
+In our practice area, we saw the turret was consistently off by 1..3 degrees when compared to the limelight no matter where we shot on the field.
 We were not able to track down the root cause so we added a gross constant offset.
 It's not a perfect fix, but it made our shots more consistent.
-We'll need to run more tests to see if this is still an issue. 
+We'll need to run more tests to see if this is still an issue.
 We never checked if setting it to zero on the real field makes our shooting better or worse.
 
 `target` now contains the position the turret and shooter should aim for.
@@ -84,9 +84,9 @@ In order to shoot while moving, we need to cancel out the robot's velocity.
 If we shoot directly at the target while moving, the cargo will have velocity in the direction the robot is moving and miss.
 Essentially, we need to "lead" the shot.
 
-We need to compute how much we would miss by if we were to shoot without correction. 
+We need to compute how much we would miss by if we were to shoot without correction.
 We can find this by multiplying our robot's current velocity by the time it takes for the cargo to reach the target or "time-of-flight" (TOF).
-There's two methods to do this. 
+There's two methods to do this.
 We could run a physics simulation using kinematics equations and find the parabola that reaches the target.
 The other method is measure the TOF at every feasible distance to the target.
 We opted for the second method.
@@ -94,7 +94,7 @@ After we took the data, we did a linear regression through the data and got a fu
 
 ![alt text](tj2_ros%20tof%20fit.png "TOF fit")
 
-Our shooter has an up and down position for "close" and "far" shots. 
+Our shooter has an up and down position for "close" and "far" shots.
 We collected data for these two settings.
 
 This method applies the correction:
@@ -121,7 +121,7 @@ Since our robot is a tank drive and can't instantaneously translate, we only nee
 If this were holonomic drive system like a swerve drive, we would need to subtract our Y velocity from the Y component as well.
 
 `tof_fit_fn` is just a linear function (mx + b = y) and we swap the constants based on whether the hood is up or down.
-We run this same calculation 4 times. 
+We run this same calculation 4 times.
 This is because if you calculate the TOF for the static shot and compensate it, you're now shooting to a different distance so that TOF is no longer valid.
 In order to get the true TOF, you need to iteratively run this function until you converge on the final compensated distance and TOF.
 We run it 4 times to keep the loop times low.
@@ -130,7 +130,7 @@ We run it 4 times to keep the loop times low.
 
 We wanted to have the robot decide when it should shoot.
 This will take some load off the drive team as they only need to focus on collecting cargo.
-To do this, we assign a probability to the shot. 
+To do this, we assign a probability to the shot.
 The roboRIO defines a threshold. If ROS says the probability is above that threshold and there's loaded cargo, then it will shoot.
 
 To assign probabilities to our shots we did at least 10 shots and various distances from the target and measured our success rate.
@@ -144,7 +144,7 @@ Hood up map:
 
 ![alt text](hood-up-map.png "Hood up map")
 
-Lighter colors mean a higher shot percentage. 
+Lighter colors mean a higher shot percentage.
 White is 100%, black is 0%.
 The map was set to 50% transparency for visualization.
 The dark circle the center of both maps is 0%.
@@ -154,7 +154,6 @@ To find the robot's current stationary probability, we pull our robot's current 
 That's done in this method
 
 [tj2_target/src/tj2_target_node.py#L461](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_target/src/tj2_target_node.py#L461)
-
 
 ```Python
     def get_stationary_shot_probability(self, pose2d: Pose2d):
@@ -179,7 +178,7 @@ That's done in this method
             return 1.0 - (cost / 100.0)
 ```
 
-`ogm` represents the hood up or down map. 
+`ogm` represents the hood up or down map.
 We input the robot's position and get back a probability at that pixel.
 
 One thing to note is we should calculate the probability from the robot's compensated position, not the robot's current position.
@@ -187,13 +186,13 @@ Something for a future version.
 
 # Computing moving shot probability
 
-If the robot is accelerating, our shot compensation calculations break down. 
+If the robot is accelerating, our shot compensation calculations break down.
 This is because there is significant delay between when amcl produces a position estimate and when the turret receives a command.
 In the flow diagram from earlier, every step introduces lag. Most of it comes from network communications.
 We record anywhere between 50 and 150 milliseconds of delay round-trip between the roboRIO and the Jetson.
 This means our TOF calculations are no longer accurate if the robot's velocity is changing.
 
-To prevent the robot making bad shots due to this delay, we reduce our probability of the shot if the target is changing a lot. 
+To prevent the robot making bad shots due to this delay, we reduce our probability of the shot if the target is changing a lot.
 To do this, I calculate the standard deviation of the past few target positions.
 I input this standard deviation into a gaussian probability distribution and use the resulting value as the moving shot probability.
 
@@ -203,7 +202,6 @@ When the driver moves at a constant velocity, the probability nearly matches the
 To get the final probability, we simply multiply the moving and stationary probabilities together. Also arbitrary but produces the desired effect.
 
 [tj2_target/src/tj2_target_node.py#L482](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_target/src/tj2_target_node.py#L482)
-
 
 ```Python
     def get_moving_shot_probability(self, target: Pose2d):
@@ -223,12 +221,13 @@ To get the final probability, we simply multiply the moving and stationary proba
 
 # Marauding
 
-Our vision was to pick up cargo without being picky about shooting location or cargo color. 
+Our vision was to pick up cargo without being picky about shooting location or cargo color.
 The driver would just focus on driving and the robot would decide when and where to shoot.
 Part of this is being able to pick up opponent cargo and **not** shoot it at the goal.
 We call this cargo marauding.
 
 ## REV Robotics Color Sensor
+
 First, we need to sense what color cargo we're holding.
 Normally, we'd hook up the [REV robotics color sensor](https://www.revrobotics.com/rev-31-1557/) to the roboRIO and transmit the data over NetworkTables.
 Unfortunately, there's a bug with the roboRIO that causes the whole system lock up if you use I2C sensors. Bummer.
@@ -238,7 +237,7 @@ This file contains a node that reads this sensor:
 
 [tj2_target/src/color_sensor.py](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_target/src/color_sensor.py)
 
-We match the color sensor's reading by "distance". 
+We match the color sensor's reading by "distance".
 Similar how you can compute the distance between two points on an XY plane, you can compare how close two colors are by computing the distance of their RGB channels.
 If the distance between our ideal colors and the sensor measurement is within a certain threshold, we say the robot is holding a red or blue cargo.
 
@@ -250,7 +249,7 @@ Raspberry pi example use bus 0. That was a source of confusion for a bit.
 Now we can switch targets based on what color cargo the robot is holding.
 All this code is really saying is use the nearest marauding waypoint if the cargo color doesn't match the team color.
 We stationed the marauding waypoints in our hanger so the opponent would have a tough time getting to it.
-We also account for delays associated with shooting the cargo. 
+We also account for delays associated with shooting the cargo.
 The last valid measurement is used for some number of seconds if none is received.
 
 [tj2_target/src/tj2_target_node.py#L512](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_target/src/tj2_target_node.py#L512)
@@ -263,7 +262,7 @@ The last valid measurement is used for some number of seconds if none is receive
         if rospy.Time.now() - self.team_timestamp > self.color_message_timeout:
             rospy.logwarn_throttle(1.0, "No team color message received for at least %s s" % (self.color_message_timeout.to_sec()))
             return None
-        
+
         if len(self.loaded_object_color) == 0:
             # If the color sensor doesn't currently see a matching object,
             if rospy.Time.now() - self.cargo_egress_timer > self.cargo_egress_timeout:
@@ -296,7 +295,7 @@ The last valid measurement is used for some number of seconds if none is receive
                 return closest_pose
 ```
 
-We couldn't really use this at worlds because we had an issue where the second piece of cargo shot wouldn't register with the sensor. 
+We couldn't really use this at worlds because we had an issue where the second piece of cargo shot wouldn't register with the sensor.
 It doesn't spend enough time in front of the sensor to register a color so it just shoots at the last target selected.
 So we have to make sure our second ingested cargo is the same color as the first which is too much to think about in the competition setting.
 A potential solution is two color sensors so we know what color cargo is queued up after the first one.
@@ -307,7 +306,7 @@ This is what it looks like in action.
 
 ![alt text](tj2-target-demo-2022-05-13_20.16.39.gif "Targeting demo")
 
-Note the hood up and down stationary probability maps overlaid on each other. 
+Note the hood up and down stationary probability maps overlaid on each other.
 When the robot is still, the probability at that pixel is used.
 When it's accelerating, the target probability decreases to zero in some cases like when the robot is doing sharp turns.
 Also note the location of the target represented by the red arrow orbiting the center of the map.
@@ -319,6 +318,7 @@ We didn't shoot on the fly as much as we wanted to this season.
 We mostly did it when we were confident we had some breathing room to lose some points.
 
 Some issues we need to address if we want this to competitively viable are:
+
 - Shooting while accelerating. the delays in our system add up and a few milliseconds can make the difference
 - Why is ROS off by 1..3 degrees when compared to the Limelight?
 - What is our actual probability while we're shooting and how should we adjust our stationary probability?
@@ -353,13 +353,13 @@ The output should look something like this:
 
 ```
 Node [/tj2/tj2_target]
-Publications: 
+Publications:
  * [...some stuff goes here...]
 
-Subscriptions: 
+Subscriptions:
  * [...some stuff goes here...]
 
-Services: 
+Services:
  * [...some stuff goes here...]
 
 contacting node http://xx:xxxxxx/ ...
@@ -374,7 +374,7 @@ Connections:
 
 Ensure the robot is localized. Open rviz and use the 2D Pose Estimate tool.
 
-Check that the published distance and angle look right. 
+Check that the published distance and angle look right.
 Open shuffleboard and set the host to 10.0.88.44:5800.
 Look for the entries `target/distance_in` (distance in inches) and `target/heading_deg` (angle in degrees).
 Observe that they move correctly relative to the center waypoint.
@@ -383,7 +383,7 @@ Observe that they move correctly relative to the center waypoint.
 
 Line the robot up to the closest point we shoot from.
 If the limelight or ROS targeting are in use, no further adjustment is required.
-Otherwise, manually angle the robot (with the turret fixed at zero degrees) and adjust the 
+Otherwise, manually angle the robot (with the turret fixed at zero degrees) and adjust the
 flywheel speed until the shots make it in.
 
 To record flywheel speeds run this command:
@@ -429,7 +429,7 @@ Download the files we made to your local workstation.
 
 Run this command on your local machine:
 
-`scp -i ~/.ssh/tj2_porygon -P 5810 -R tj2@10.0.88.44:/home/tj2/tj2_ros/tj2_target/config/ ~/tj2_ros/tj2_target/config/`
+`scp -i ~/.ssh/tj2_porygon -P 5810 -R tj2@10.0.88.44:/opt/tj2/tj2_ros/tj2_target/config/ ~/tj2_ros/tj2_target/config/`
 
 ## Generate TOF constants
 
@@ -461,7 +461,7 @@ python3 tof_plotter.py show
 
 This will display the fitted plot.
 
-Copy the values for `tof_a_const` and `tof_b_const` into 
+Copy the values for `tof_a_const` and `tof_b_const` into
 `~/tj2_ros/playground/target_utils/target_config.yaml`.
 Make this change locally on your development workstation and upload the file using the upload script.
 
