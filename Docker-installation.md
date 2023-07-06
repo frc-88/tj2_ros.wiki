@@ -220,22 +220,17 @@ If external SSD is the primary boot drive, create the storage folder:
 
 - `sudo mkdir -p /media/storage`
 
-## Set ZED udev rules
+## Set up ZED udev rules
 
 Run the following script:
 
-- `~/tj2_ros/scripts/setup_zed_udev-rules.sh`
+- `~/tj2_ros/scripts/setup_zed_udev_rules.sh`
 
-## Install ArduCam drivers
+## Set up arducam udev rules
 
-```bash
-cd ~
-wget -O install_arducam_jetson.sh https://github.com/ArduCAM/MIPI_Camera/releases/download/v0.0.3/install_full.sh
-chmod +x install_arducam_jetson.sh
-./install_arducam_jetson.sh -m arducam
-```
+Run the following script:
 
-See this quick start guide for other arducam variants: https://docs.arducam.com/Nvidia-Jetson-Camera/Multi-Camera-CamArray/quick-start/#for-jetvariety-camera
+- `~/tj2_ros/scripts/setup_arducam_udev_rules.sh`
 
 # Setup Docker
 
