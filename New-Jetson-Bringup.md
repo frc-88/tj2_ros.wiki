@@ -16,23 +16,31 @@ If you bought your Jetson from Seeed Studio, you'll want to follow [these instru
 
 Mine didn't come with an SD card. I had to use these [deprecated scripts](https://github.com/jetsonhacks/bootFromExternalStorage)
 
+Replace `somecomputername` with your Jetson's host name.
+We'll be mapping the static IP to `10.0.88.44` later so it doesn't matter what the host name is.
+
 Setup options:
 
-- username: tj2
-- password: ???
-- hostname/computer name: somecomputername
-- Log in automatically: Yes
-
-After rebooting, try ssh: `ssh tj2@somecomputername.local` <br>
-Install openssh server if it doesn’t work: `sudo apt-get install openssh-server -y`
+- username: `tj2`
+- password: `???`
+- hostname/computer name: `somecomputername`
+- Log in automatically: `Yes`
 
 ## Apt refresh + basic packages
 
 - `sudo apt-get update`
 - `sudo apt-get upgrade`
 - `sudo apt-get autoremove`
-- `sudo apt-get install apt-utils nano tmux curl htop pmount`
-- `sudo reboot`
+- `sudo apt-get install -y apt-utils nano tmux curl htop pmount net-tools openssh-server`
+
+## Find Jetson's IP
+
+- Check the IP of the jetson on your local network: `ifconfig`
+  - If you're connected over wifi, the interface is likely `wlan0`. If you're on ethernet, check `eth0`.
+  - Look for the IP next to the `inet` field. Note this down.
+- `sudo reboot` to reboot
+- After rebooting, try ssh: `ssh tj2@somecomputername.local`.
+  - If that doesn't work, replace `somecomputername.local` with the IP you noted down.
 
 ## Add to sudo group
 
@@ -43,11 +51,21 @@ Install openssh server if it doesn’t work: `sudo apt-get install openssh-serve
 
 ## SSH setup
 
+This is for generating new SSH keys. Although it's a glaring security flaw, it's permissible to reuse security keys for FRC.
+
+See: gracious professionalism.
+
+All code, data, and configurations are public anyway.
+
+If you do want to generate a new key, follow the "Generate new SSH keys" section. Otherwise skip to "Setup SSH key directories"
+
 ### Generate new SSH keys
+
+Replace `somecomputername` with your Jetson's host name.
 
 Echo key location (copy this line for `Enter file in which to save the key` appears in the next step)
 
-`echo /home/${USER}/.ssh/somecomputername`
+`/home/${USER}/.ssh/somecomputername`
 
 Generate an SSH key
 
@@ -69,11 +87,13 @@ REDACTED
 
 ### Setup SSH key directories
 
-- Copy `/home/${USER}/.ssh/somecomputername.pub` to `/home/${USER}/.ssh/authorized_keys`
-  - `cp /home/${USER}/.ssh/somecomputername.pub /home/${USER}/.ssh/authorized_keys`
-- Copy `somecomputername` and `somecomputername.pub` to your local machine's `~/.ssh` directory. Ubuntu's file manager "Nautilus" has built in SFTP support. Google SFTP client and find a client that works for you.
-- Change permissions of these files to 600: `chmod 600 somecomputername*`
-- Test the log in: `ssh -i ~/.ssh/somecomputername tj2@$somecomputername.local`
+This section assumes you're using the `tj2_porygon` key.
+
+- Copy `/home/${USER}/.ssh/tj2_porygon.pub` to `/home/${USER}/.ssh/authorized_keys`
+  - `cp /home/${USER}/.ssh/tj2_porygon.pub /home/${USER}/.ssh/authorized_keys`
+- Copy `tj2_porygon` and `tj2_porygon.pub` to your local machine's `~/.ssh` directory. Ubuntu's file manager "Nautilus" has built in SFTP support. Google SFTP client and find a client that works for you.
+- Change permissions of these files to 600: `chmod 600 tj2_porygon*`
+- Test the log in: `ssh -i ~/.ssh/tj2_porygon tj2@$tj2_porygon.local`
 
 ### Disable password login (optional)
 
@@ -96,7 +116,7 @@ REDACTED
 
 ## SSH port
 
-The FRC FMS blocks port 22 along with others. See [Table 9-5](https://firstfrc.blob.core.windows.net/frc2022/Manual/2022FRCGameManual.pdf) in the game manual. Ports 5800...5810 are allowed for team use. We will change SSH to use port 5810 instead of 22 so we can access the robot on the field.
+The FRC FMS blocks port 22 along with others. See [Table 8-5 Open FMS ports](https://firstfrc.blob.core.windows.net/frc2024/Manual/2024GameManual.pdf) in the game manual. Ports 5800...5810 are allowed for team use. We will change SSH to use port 5810 instead of 22 so we can access the robot on the field.
 
 [Based on this forum post](https://www.cyberciti.biz/faq/howto-change-ssh-port-on-linux-or-unix-server/)
 
@@ -173,25 +193,48 @@ To start the desktop manually after logging into the CLI:
 
 ## Clone repository
 
+On your local machine, run these commands. This section assumes you're running Ubuntu 20.04+.
+
 ### git lfs
 
-- `sudo apt-get install git-lfs`
+- `sudo apt-get install git git-lfs`
 
 ### Download
-
-On your local machine, run these commands.
 
 - cd ~
 - `git clone https://github.com/frc-88/tj2_ros.git`
 - `cd tj2_ros`
 - If you want the code that ran during the 2022 worlds event, run this command: `git checkout worlds-2022`
-- Development code for our 2023 robots is here: `git checkout charged-up-2023`
+- Current development happens on the `main` branch.
+
+## Register the device in shortcuts
+
+Only applicable if you created a new SSH key for your Jetson.
+
+- Open `shortcuts/lib/get-ip.sh`
+- Add a new switch case below `porygonz)` and the default case `*)`
+```bash
+  somecomputername)
+    echo -n "10.0.88.44"
+    ;;
+```
+- Open `shortcuts/lib/get-key.sh`
+- Add a new switch case below `porygonz)` and the default case `*)`
+```bash
+  somecomputername)
+    echo -n "~/.ssh/somecomputername"
+    ;;
+```
+
+You can now login with this shortcut:
+
+`~/tj2_ros/shortcuts/login tj2_porygon`
 
 ## Upload code
 
 Run this command on your local machine:
 
-`~/tj2_ros/install/upload.sh somecomputername.local ~/.ssh/somecomputername n` (use the Jetson's IP address instead of somecomputername.local if that doesn't work)
+`~/tj2_ros/shortcuts/upload tj2_porygon n`
 
 ## External SSD
 
@@ -219,68 +262,101 @@ Put UUID in fstab (paste at the end of the file):
 If external SSD is the primary boot drive, create the storage folder:
 
 - `sudo mkdir -p /media/storage`
+- `sudo chown -R 1000:1000 /media/storage`
 
 ## Set up ZED udev rules
 
-Run the following script:
+Run the following script on the Jetson:
 
-- `~/tj2_ros/scripts/setup_zed_udev_rules.sh`
+- `~/tj2_ros/scripts/zed/setup_zed_udev_rules.sh`
 
 ## Set up arducam udev rules
 
-Run the following script:
+Run the following script on the Jetson:
 
-- `~/tj2_ros/scripts/setup_arducam_udev_rules.sh`
+- `~/tj2_ros/scripts/arducam/setup_arducam_udev_rules.sh`
 
 # Setup Docker
 
-## Install pre-built ros_ws (optional)
-
-Obtain the following file and put it on your local machine:
-
-- tj2_ros_ws.tar.gz
-
-Move this file into `/media/storage` on the Jetson.
-Example command. Substitute with your IP and SSH keys.
-
-- `scp -i ~/.ssh/tj2_porygon -P 5810 tj2_ros_ws.tar.gz tj2@10.0.88.44:/media/storage`
-
-Symlink this folder to the home folder:
-
-- `ln -s /media/storage/docker_ros_ws ~/docker_ros_ws`
-
 ## Install docker dependencies
 
-- `sudo ~/tj2_ros/scripts/prioritize_wifi.sh`
+Run the following scripts on the Jetson:
+
+- `sudo ~/tj2_ros/scripts/prioritize_wifi`
 - `sudo ~/tj2_ros/docker/jetson/install_docker_dependencies`
 
-## Pull image
+## Pull image via internet
+
+Run the following scripts on the Jetson:
+
+If the Jetson is connected to high speed internet via wifi, follow this section.
+Otherwise skip to the "Install image via USB thumb drive" section.
 
 - `sudo groupadd docker`
 - `sudo usermod -aG docker ${USER}`
-- `docker run hello-world` If this fails, a reboot may help.
-- `sudo ~/tj2_ros/scripts/prioritize_wifi.sh`
-- `~/tj2_ros/docker/jetson/import_container`
+- `sudo ~/tj2_ros/scripts/prioritize_wifi`
+- `sudo docker run hello-world` If this fails, a reboot may help.
+- `~/tj2_ros/docker/jetson/pull_container`
+
+## Install image via USB thumb drive
+
+Run the following scripts on the Jetson:
+
+- Obtain a USB thumb drive with tj2_ros docker image zip file.
+- Mount the thumb manually: `sudo pmount /dev/sda`.
+  - Your thumb drive may present itself to a different directory under `dev`
+  - Use `sudo blkid` to list all connected disks
+- Copy the image file: `sudo cp /media/sda/<name of docker image file>.zip /media/storage`.
+  - Your image file name may differ. Run `sudo ls /media/sda/` to find your file.
+- `~/tj2_ros/docker/jetson/load_container /media/storage/<name of docker image file>.zip`
+- Wait ~10..15 minutes for the image to load.
 
 ## Build ros_ws
 
-- `~/tj2_ros/docker/jetson/build_tj2_ros`
+To build the workspace locally on the Jetson, run this:
+
+`~/tj2_ros/docker/jetson/build_tj2_ros`
+
+To build the workspace from your remote Ubuntu machine, run this:
+
+`~/tj2_ros/shortcuts/build-and-upload tj2_porygon n`
 
 ## Install systemd
 
+Run the following scripts on the Jetson:
+
 - `sudo ~/tj2_ros/docker/systemd/install_systemd.sh`
-- If this command succeeds, check that the container is running with `docker ps`
-- Watch the docker logs with `~/tj2_ros/scripts/tail-session.sh` or `docker logs -f tj2_ros`
+- There's a few ways to check if the application is running.
+  - Docker method: `docker ps`. `tj2_ros` should be in the list
+  - systemd method: `sudo systemctl status tj2_ros.service`. Status should be active and running.
+- Watch the docker logs with `~/tj2_ros/scripts/logs` or `docker logs -f tj2_ros`
+
+## Enter docker container shortcut
+
+It's convenient to create a shortcut to enter the docker container to run various debug tools.
+
+To enter the container (while it's running), run this command:
+`~/tj2_ros/docker/jetson/enter_tj2_ros_container`
+
+I like to add this as a shortcut.
+
+- Edit bashrc: `nano ~/.bashrc`
+- Add this to the bottom of the file:
+```bash
+alias tj2_ros=~/tj2_ros/docker/jetson/enter_tj2_ros_container
+```
+- Save and exit (ctrl-S ctrl-X)
+- Exit the SSH session with ctrl-D and re login.
+- `tj2_ros` will now put you into the docker container if it's running.
 
 ## Push image
 
-If you've rebuilt the docker image locally,
+If you've rebuilt the docker image locally, follow these instructions.
 
 https://hub.docker.com/repository/docker/woz4tetra/tj2_ros
 
 - Log in to Docker Hub: `sudo docker login -u woz4tetra`
-- `sudo docker tag <image_id> woz4tetra/tj2_ros:latest`
-- `sudo docker push woz4tetra/tj2_ros:latest`
+- `~/tj2_ros/docker/jetson/push_container`
 
 # Set which robot you're using
 
@@ -292,16 +368,11 @@ On your local machine:
 
 ```bash
 export ROBOT=diffyjr
-export ROS_MAP_NAME=charged-up-2023
+export ROS_MAP_NAME=crescendo-2024
 ```
 
-# Setup shortcuts
+Upload the file
 
-- Add the new machine's name to `shortcuts/lib/get-ip.sh` and `shortcuts/lib/get-key.sh` as a new case statement
-- Now you can run
+`~/tj2_ros/shortcuts/upload tj2_porygon`
 
-  `~/tj2_ros/shortcuts/upload somecomputername n`
-
-  Instead of
-
-  `~/tj2_ros/install/upload.sh somecomputername.local ~/.ssh/somecomputername n`
+Omitting the "n" asks systemd to restart the application.
