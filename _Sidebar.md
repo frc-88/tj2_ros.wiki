@@ -1,5 +1,7 @@
 # 2024 subsystems
 
+[ros_networktables_bridge_host](https://github.com/frc-88/tj2_ros/wiki/ros_networktables_bridge_host)
+
 [tj2_northstar](https://github.com/frc-88/tj2_ros/wiki/tj2_northstar)
 
 # 2022 subsystems

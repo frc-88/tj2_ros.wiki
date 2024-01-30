@@ -228,13 +228,13 @@ Only applicable if you created a new SSH key for your Jetson.
 
 You can now login with this shortcut:
 
-`~/tj2_ros/shortcuts/login tj2_porygon`
+`~/tj2_ros/shortcuts/login porygon`
 
 ## Upload code
 
 Run this command on your local machine:
 
-`~/tj2_ros/shortcuts/upload tj2_porygon n`
+`~/tj2_ros/shortcuts/upload porygon n`
 
 ## External SSD
 
@@ -319,7 +319,7 @@ To build the workspace locally on the Jetson, run this:
 
 To build the workspace from your remote Ubuntu machine, run this:
 
-`~/tj2_ros/shortcuts/build-and-upload tj2_porygon n`
+`~/tj2_ros/shortcuts/build-and-upload porygon n`
 
 ## Install systemd
 
@@ -373,6 +373,6 @@ export ROS_MAP_NAME=crescendo-2024
 
 Upload the file
 
-`~/tj2_ros/shortcuts/upload tj2_porygon`
+`~/tj2_ros/shortcuts/upload porygon`
 
 Omitting the "n" asks systemd to restart the application.
