@@ -1,4 +1,10 @@
+# 2024 subsystems
+
+[tj2_northstar](https://github.com/frc-88/tj2_ros/wiki/tj2_northstar)
+
 # 2022 subsystems
+
+[System layout](https://github.com/frc-88/tj2_ros/wiki/System-Layout)
 
 [tj2_bar_pipeline](https://github.com/frc-88/tj2_ros/wiki/tj2_bar_pipeline)
 
