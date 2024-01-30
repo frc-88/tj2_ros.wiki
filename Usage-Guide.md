@@ -1,14 +1,14 @@
 # Prerequisites
 
 This assumes you're running a machine (real or virtual) with Ubuntu 20.04 or higher.
-These instructions probably won't work with Windows or macOS machines.
+Most of these instructions definitely won't work with Windows or macOS machines. `ping` works on most machines.
 
 NEVER enter commands into the terminal unless you completely understand what that command is doing.
 It's extremely easy to destory your machine with only a few characters.
 
 This assumes you've run the docker install/update instructions:
 
-[New Jetson Bringup](https://github.com/frc-88/tj2_ros/wiki/Workstation-Bringup)
+[Workstation Bringup](https://github.com/frc-88/tj2_ros/wiki/Workstation-Bringup)
 
 # Basic controls
 
@@ -26,6 +26,10 @@ and the Jetson is connected over ethernet to said radio.
     - Check the contents of `~/tj2_ros/shortcuts/lib/get-key.sh` for a list of available names.
 - Exit the SSH session: ctrl-C ctrl-D
 - If the Jetson was powered off while connected, enter this sequence: `enter ~ .`
+
+- If you want to log in from a non Ubuntu machine, run this command: `ssh tj2@10.0.88.44 -p 5810`
+    - Ask a mentor for the password.
+    - If you have the ssh key, run this instead: `ssh -i ~/.ssh/tj2_porygon tj2@10.0.88.44 -p 5810`
 
 # Launch visualization
 
