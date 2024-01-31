@@ -15,8 +15,26 @@ If you expect to contribute (if you want `git push` to work), consult with the r
 
 # Docker installation (no GPU)
 
-You can check if your machine has a GPU using this command: `lspci | grep -i nvidia`
+-   Check if your machine has a GPU using this command: `lspci | grep -i nvidia`
+-   Install docker dependencies: `~/tj2_ros/docker/workstation/install_docker_dependencies`
+-   Build container: `~/tj2_ros/docker/workstation/build_container`
+-   Build workspace: `~/tj2_ros/docker/workstation/build_tj2_ros`
+-   Now, local commands like rviz and joystick should work.
+    -   `~/tj2_ros/shortcuts/launch-rviz porygon`
+    -   `~/tj2_ros/shortcuts/run-debug-joystick porygon /dev/input/js0`
 
 # Docker installation (GPU)
 
 Install CUDA. This varies from system to system. Follow [NVidia's instructions](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html#).
+
+-   Install docker dependencies: `~/tj2_ros/docker/workstation/install_docker_dependencies`
+-   Build container: `~/tj2_ros/docker/workstation/build_training_container`
+-   Build workspace: `~/tj2_ros/docker/workstation/build_tj2_ros`
+
+# VS Code
+
+-   Install VS Code: https://code.visualstudio.com/docs/setup/setup-overview
+-   Install the Remote Development extension: https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack
+-   Install docker extension: https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-docker
+-   Open `tj2_ros` in VS Code
+-   `Ctrl-Shift-P` `Rebuild and Reopen in Container`
