@@ -1,11 +1,12 @@
-
 This package handles two major functions:
+
 - Host a list of static waypoints corresponding to the currently loaded map
 - Accepts a list of waypoints and/or object names and run a mission plan to visit each destination
 
 # The waypoint manager
 
 The waypoint manager does the following:
+
 - Takes a `map_name` parameter and finds the corresponding waypoint file
 - If none exists, make an empty file
 - Create/delete waypoints via ROS service calls
@@ -27,13 +28,14 @@ The roboRIO will send the waypoints or objects it wants ROS to go to and the sta
 
 Here's a flow diagram showing how waypoint plans propegate:
 
-![alt text](tj2_ros%20state%20machine%20workflow.png "State machine workflow")
+![alt text](2022/tj2_ros%20state%20machine%20workflow.png "State machine workflow")
 
 ## The roboRIO kicks off a waypoints plan
 
 Build a waypoint plan starts here:
 
 [2022-Robot/src/main/java/frc/robot/RobotContainer.java#L304](https://github.com/frc-88/2022-Robot/blob/da56f598be8754656b44acec4e3b9b557e98fb27/src/main/java/frc/robot/RobotContainer.java#L304)
+
 ```Java
           new DriveToCargo(m_nav, m_ros_interface, m_drive, m_shooter, m_sensors, 5).withInterrupt(m_chamber::hasCargo),
 ```
@@ -68,12 +70,15 @@ After receiving the execute plan command in this callback and checking that no w
 ```C++
 void TJ2NetworkTables::exec_waypoint_plan_callback(const nt::EntryNotification& event)
 ```
+
 [tj2_networktables/src/tj2_networktables.cpp#L600](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_networktables/src/tj2_networktables.cpp#L600)
 
 it calls the `tj2_waypoints/follow_path` action:
+
 ```C++
 _waypoints_action_client->sendGoal(goal);
 ```
+
 [tj2_networktables/src/tj2_networktables.cpp#L860](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_networktables/src/tj2_networktables.cpp#L860)
 
 # tj2_waypoints parses the waypoints plan
@@ -86,11 +91,10 @@ This call to the `tj2_waypoints/follow_path` is received on this callback:
 
 [tj2_waypoints/src/tj2_waypoints_node.py#L194](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_waypoints/src/tj2_waypoints_node.py#L194)
 
-The plan gets parsed in `get_waypoint_plan`. 
+The plan gets parsed in `get_waypoint_plan`.
 This method combines waypoints that have been marked as `is_continuous`.
 
 The state machine is started here:
-
 
 ```Python
         self.state_machine.execute(waypoint_plan, self)
@@ -103,11 +107,11 @@ The state machine is started here:
 I'm using [smach](http://wiki.ros.org/smach) to execute on this waypoints plan.
 [This tutorial](http://wiki.ros.org/smach/Tutorials/Simple%20State%20Machine) gives a quick overview of how smach works.
 
-Each segment in the waypoint plan is executed. 
+Each segment in the waypoint plan is executed.
 If it's a valid waypoint name or a coordinate, the `GoToWaypointState` is run ([tj2_waypoints/src/states/go_to_waypoint.py](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_waypoints/src/states/go_to_waypoint.py)).
 
-If it's a valid object name, the `PursueObjectState` is run ([tj2_waypoints/src/states/pursue_object.py](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_waypoints/src/states/pursue_object.py)). 
-This state calls the `tj2_simple_pursuit_node` action. 
+If it's a valid object name, the `PursueObjectState` is run ([tj2_waypoints/src/states/pursue_object.py](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_waypoints/src/states/pursue_object.py)).
+This state calls the `tj2_simple_pursuit_node` action.
 Check out the [tj2_simple_pursuit wiki](https://github.com/frc-88/tj2_ros/wiki/tj2_simple_pursuit) to see how that works.
 
 When there are no waypoints left, `NextWaypointState` will see that there are no waypoints left and signal to finish.
@@ -119,7 +123,7 @@ The `DriveToCargo` will get the message that the plan finished and exit.
 This is a feature that attempts to deal with an issue with move_base that makes it not ideal to use in FRC.
 When sending a goal to move_base, the global planner will find the best way to get there.
 If you want to introduce a detour, you need to send goals in series and wait for each to finish.
-There are many situations in FRC where you want to do a detour with no stops. 
+There are many situations in FRC where you want to do a detour with no stops.
 For example, to pick an object on the way to the shooting area.
 
 I've forked move_base and added the ability to mash multiple goals together to get this effect.
@@ -132,7 +136,7 @@ Awesome, so why aren't all waypoints continuous for each plan?
 Mashing global plans together creates another issue.
 The local planner's job is to get the robot onto the closest point on the global plan, among other things.
 
-![alt text](tj2_ros%20move_base%20PoseArray%20problem.png "PoseArray problem")
+![alt text](2022/tj2_ros%20move_base%20PoseArray%20problem.png "PoseArray problem")
 
 From testing, if you create a plan that loops back on itself, the local planner will shortcut the global path and drive to the nearest plan point.
 

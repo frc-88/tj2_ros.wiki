@@ -4,7 +4,7 @@ All documentation here refers to the ship/2022-robot branch.
 
 This is a basic flow diagram describing the Jetson's sequence of events:
 
-![alt text](tj2_ros_basic_flow_diagram.png "Basic system flow diagram")
+![alt text](2022/tj2_ros_basic_flow_diagram.png "Basic system flow diagram")
 
 All subsystems are started and managed by systemd. This is a tool for starting and controlling processes in linux automatically.
 

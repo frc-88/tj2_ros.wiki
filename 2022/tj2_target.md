@@ -11,7 +11,7 @@ The `tj2_target` node has several features that can be turned on and off in a co
 This node is where the loop is closed on laser localization and turret positioning.
 Here's a diagram that shows the flow of information.
 
-![alt text](tj2_ros%20targeting%20flow.png "Targeting flow diagram")
+![alt text](2022/tj2_ros%20targeting%20flow.png "Targeting flow diagram")
 
 This is the main loop:
 
@@ -55,7 +55,7 @@ On this line, we ask for the transformation from the `map` to `turret_tilt_link`
 
 We're flipping our reference frame to be relative to the turret's center instead of the map's origin:
 
-![alt text](tj2_ros%20transform%20diagram.png "Transform diagram")
+![alt text](2022/tj2_ros%20transform%20diagram.png "Transform diagram")
 
 Now it's a really simple trigonometry problem to get the shooter's goal distance and turret's goal angle.
 That math is done here with the call to `.heading()` and `.distance()`:
@@ -92,7 +92,7 @@ The other method is measure the TOF at every feasible distance to the target.
 We opted for the second method.
 After we took the data, we did a linear regression through the data and got a function that correlates current distance to TOF.
 
-![alt text](tj2_ros%20tof%20fit.png "TOF fit")
+![alt text](2022/tj2_ros%20tof%20fit.png "TOF fit")
 
 Our shooter has an up and down position for "close" and "far" shots.
 We collected data for these two settings.
@@ -138,11 +138,11 @@ We recorded these probabilities and generated two maps:
 
 Hood down map:
 
-![alt text](hood-down-map.png "Hood down map")
+![alt text](2022/hood-down-map.png "Hood down map")
 
 Hood up map:
 
-![alt text](hood-up-map.png "Hood up map")
+![alt text](2022/hood-up-map.png "Hood up map")
 
 Lighter colors mean a higher shot percentage.
 White is 100%, black is 0%.
@@ -304,7 +304,7 @@ A potential solution is two color sensors so we know what color cargo is queued 
 
 This is what it looks like in action.
 
-![alt text](tj2-target-demo-2022-05-13_20.16.39.gif "Targeting demo")
+![alt text](2022/tj2-target-demo-2022-05-13_20.16.39.gif "Targeting demo")
 
 Note the hood up and down stationary probability maps overlaid on each other.
 When the robot is still, the probability at that pixel is used.

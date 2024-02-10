@@ -99,7 +99,7 @@ Here's the key things we learned:
   - I can't trust the lasers as much while we're turning, so I spread the particles out during these motions to have a better chance of capturing the true position when we start driving straight again.
   - That's why `odom_alpha1` and `odom_alpha2` are 0.05 and `odom_alpha3` and `odom_alpha4` are 0.15
 
-![alt text](tj2-target-demo-2022-05-13_20.16.39.gif "amcl demo")
+![alt text](2022/tj2-target-demo-2022-05-13_20.16.39.gif "amcl demo")
 
 Here's a demo of amcl running in a match at worlds 2022.
 Notice how there's always a decent spread of particles but not too far from the robot.
@@ -131,13 +131,13 @@ Follow the headings in this order:
   - Via Ubuntu file explorer:
 
     - Open file explorer:
-      ![alt text](file_explorer.png "file explorer")
+      ![alt text](2022/file_explorer.png "file explorer")
 
     - Click `+ Other Locations`
-      ![alt text](other_locations.png "other locations")
+      ![alt text](2022/other_locations.png "other locations")
 
     - Click the `Enter server address...` box
-      ![alt text](connect_to_server.png "connect to server")
+      ![alt text](2022/connect_to_server.png "connect to server")
 
     - Type: `sftp://tj2@10.0.88.44:5810/`
     - Navigate to `/opt/tj2/tj2_ros/tj2_laser_slam/bags`
@@ -246,7 +246,7 @@ Follow the headings in this order:
 
 - Ensure the robot has localized within the map. Use the "set 2d pose estimate" button in rviz
 
-  ![alt text](set_pose_2d.png "connect to server")
+  ![alt text](2022/set_pose_2d.png "connect to server")
 
   - Click and drag on a location to set position and orientation
   - It may take some guess work to find the robot's starting position.

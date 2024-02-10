@@ -5,9 +5,9 @@ The purpose of this node is to find the climbing bars at the end of the match an
 
 Here's a demo of this node running on a recording of a week 3 match:
 
-![alt text](bar-demo-2022-05-14_23.17.18.gif "Bar demo")
+![alt text](2022/bar-demo-2022-05-14_23.17.18.gif "Bar demo")
 
-The top left image shows the color camera on the RealSense. 
+The top left image shows the color camera on the RealSense.
 Note how lines in blue and red appear as the robot lines up with the bar.
 Blue lines indicate the pipeline has find a bar within a valid distance range.
 Red lines indicate the bar is outside the valid range.
@@ -29,4 +29,3 @@ If this algorithm ever gets used in a competition, it will be translated to C++ 
 That work was started here:
 
 [tj2_bar_pipeline/src/tj2_bar_pipeline/tj2_bar_pipeline.cpp](https://github.com/frc-88/tj2_ros/blob/f803708e1cf40d906302e250e8b52effacc9e441/tj2_bar_pipeline/src/tj2_bar_pipeline/tj2_bar_pipeline.cpp)
-
