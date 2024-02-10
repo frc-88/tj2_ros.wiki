@@ -311,7 +311,7 @@ Run the following scripts on the Jetson:
     -   Use `sudo blkid` to list all connected disks
 -   Copy the image file: `sudo cp /media/sda/<name of docker image file>.zip /media/storage`.
     -   Your image file name may differ. Run `sudo ls /media/sda/` to find your file.
--   `~/tj2_ros/docker/jetson/load_container /media/storage/<name of docker image file>.zip`
+-   `~/tj2_ros/docker/jetson/load_container /media/storage/`
 -   Wait ~10..15 minutes for the image to load.
 
 ## Build ros_ws
