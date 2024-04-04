@@ -4,7 +4,7 @@ This assumes you're running a machine (real or virtual) with Ubuntu 20.04 or hig
 Most of these instructions definitely won't work with Windows or macOS machines. `ping` works on most machines.
 
 NEVER enter commands into the terminal unless you completely understand what that command is doing.
-It's extremely easy to destory your machine with only a few characters.
+It's extremely easy to destroy your machine with only a few characters.
 
 This assumes you've run the docker install/update instructions:
 
@@ -83,7 +83,7 @@ Run these on your local machine.
     -   `~/tj2_ros/shortcuts/upload porygon`
     -   Some examples of files that DON'T require compilation:
         _.py, _.launch, \*.yaml
-    -   If `n` is appened to the end of the command, the application will continue to run if it was already running.
+    -   If `n` is appended to the end of the command, the application will continue to run if it was already running.
         It will not restart the application if it wasn't running.
 
 # Restart without uploading
