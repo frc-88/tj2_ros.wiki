@@ -101,15 +101,21 @@ Bags are located in `/media/storage/bags` on the Jetson.
 
 To download all logs, run this command:
 
-`rsync -rtuv -e "ssh -i ~/.ssh/tj2_porygon -p 5810" tj2@10.0.88.44:/media/storage/logs /media/storage/tj2_ros_media/logs`
+```bash
+rsync -rtuv -e "ssh -i ~/.ssh/tj2_porygon -p 5810" tj2@10.0.88.44:/media/storage/logs /media/storage/tj2_ros_media/logs
+```
 
 To download all logs from a specific date, run this command:
 
-`rsync -rtuv -e "ssh -i ~/.ssh/tj2_porygon -p 5810" tj2@10.0.88.44:/media/storage/logs/tj2_ros-2024-04-03T*.log /media/storage/tj2_ros_media/logs`
+```bash
+rsync -rtuv -e "ssh -i ~/.ssh/tj2_porygon -p 5810" tj2@10.0.88.44:/media/storage/logs/tj2_ros-2024-04-03T*.log /media/storage/tj2_ros_media/logs
+```
 
 To download all bags, run this command:
 
-`rsync -rtuv -e "ssh -i ~/.ssh/tj2_porygon -p 5810" tj2@10.0.88.44:/media/storage/bags /media/storage/tj2_ros_media/bags`
+```bash
+rsync -rtuv -e "ssh -i ~/.ssh/tj2_porygon -p 5810" tj2@10.0.88.44:/media/storage/bags /media/storage/tj2_ros_media/bags
+```
 
 Utilizing the `rsync` command will only download new files. So if you run the command multiple times, it will only download new and changed files.
 
