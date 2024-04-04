@@ -99,6 +99,19 @@ Bags are located in `/media/storage/bags` on the Jetson.
 
 ## Command line method
 
+If local directories don't exist, create them:
+
+```bash
+mkdir -p /media/storage/tj2_ros_media/logs
+mkdir -p /media/storage/tj2_ros_media/bags
+```
+
+If permissions aren't set correctly on the local directories, run this command:
+
+```bash
+sudo chown -R $USER:$USER /media/storage/tj2_ros_media
+```
+
 To download all logs, run this command:
 
 ```bash
