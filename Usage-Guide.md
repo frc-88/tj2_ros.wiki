@@ -136,6 +136,6 @@ This only works from an Ubuntu 20+ host machine.
     ![alt text](2022/connect_to_server.png "connect to server")
 
 -   Type: `sftp://tj2@10.0.88.44:5810/`
--   Navigate to `/media/storage`
+-   Navigate to `/media/storage`. Type ctrl-L to enter a path manually.
 -   Select desired logs, bags, or folders.
 -   Drag and drop to desired location. Alternatively type ctrl-C, navigate to a local folder on your machine, and type ctrl-V.
