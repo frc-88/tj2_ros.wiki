@@ -90,3 +90,46 @@ Run these on your local machine.
 
 -   Log into the Jetson: `~/tj2_ros/shortcuts/login porygon`
 -   Restart systemd: `sudo systemctl restart tj2_ros.service`
+
+# Download logs and bags
+
+Logs are located in `/media/storage/logs` on the Jetson.
+
+Bags are located in `/media/storage/bags` on the Jetson.
+
+## Command line method
+
+To download all logs, run this command:
+
+`rsync -rtuv -e "ssh -i ~/.ssh/tj2_porygon -p 5810" tj2@10.0.88.44:/media/storage/logs /media/storage/tj2_ros_media/logs`
+
+To download all logs from a specific date, run this command:
+
+`rsync -rtuv -e "ssh -i ~/.ssh/tj2_porygon -p 5810" tj2@10.0.88.44:/media/storage/logs/tj2_ros-2024-04-03T*.log /media/storage/tj2_ros_media/logs`
+
+To download all bags, run this command:
+
+`rsync -rtuv -e "ssh -i ~/.ssh/tj2_porygon -p 5810" tj2@10.0.88.44:/media/storage/bags /media/storage/tj2_ros_media/bags`
+
+Utilizing the `rsync` command will only download new files. So if you run the command multiple times, it will only download new and changed files.
+
+## File explorer method
+
+This only works from an Ubuntu 20+ host machine.
+
+-   Open file explorer:
+
+    ![alt text](2022/file_explorer.png "file explorer")
+
+-   Click `+ Other Locations`
+
+    ![alt text](2022/other_locations.png "other locations")
+
+-   Click the `Enter server address...` box
+
+    ![alt text](2022/connect_to_server.png "connect to server")
+
+-   Type: `sftp://tj2@10.0.88.44:5810/`
+-   Navigate to `/media/storage`
+-   Select desired logs, bags, or folders.
+-   Drag and drop to desired location. Alternatively type ctrl-C, navigate to a local folder on your machine, and type ctrl-V.
