@@ -31,7 +31,7 @@ Setup options:
 -   `sudo apt-get update`
 -   `sudo apt-get upgrade`
 -   `sudo apt-get autoremove`
--   `sudo apt-get install -y apt-utils nano tmux curl htop pmount net-tools openssh-server`
+-   `sudo apt-get install -y apt-utils nano tmux curl htop pmount net-tools ifupdown openssh-server`
 
 ## Find Jetson's IP
 
@@ -157,6 +157,23 @@ plugins=keyfile
 unmanaged-devices=mac:00:11:22:33:44:55;
 ```
 
+-   My file looks like this:
+
+```
+[main]
+plugins=ifupdown,keyfile
+
+[ifupdown]
+managed=false
+
+[device]
+wifi.scan-rand-mac-address=no
+
+[keyfile]
+unmanaged-devices=mac:00:11:22:33:44:55;
+
+```
+
 -   Replace `mac:00:11:22:33:44:55` with the MAC address of the Jetson's ethernet adapter.
 -   You can find the MAC address of eth0 with this command: `ip -o link show |cut -d ' ' -f 2,20 | grep eth0`
 
@@ -190,6 +207,11 @@ To re-enable the desktop:
 To start the desktop manually after logging into the CLI:
 
 -   `sudo systemctl start gdm3.service`
+
+## Disable automatic time sync
+
+-   `sudo timedatectl set-ntp off`
+-   Verify with `timedatectl status`. Ensure you see the line `NTP service: inactive`
 
 ## Clone repository
 
@@ -238,6 +260,10 @@ You can now login with this shortcut:
 Run this command on your local machine:
 
 `~/tj2_ros/shortcuts/upload porygon n`
+
+If you're still on wifi, you can run this command to upload with a specified IP:
+
+`~/tj2_ros/install/upload 192.168.0.87 ~/.ssh/tj2_porygon n`
 
 ## External SSD
 
