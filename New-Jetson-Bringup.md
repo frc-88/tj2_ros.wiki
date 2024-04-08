@@ -10,11 +10,9 @@ I recommend running all of these commands inside of a tmux session in case of ne
 
 ## Jetson initial setup
 
-[Use the SDK Manager from NVidia](https://developer.nvidia.com/drive/sdk-manager)
+I recommend using an external SSD. These scripts work great for getting set up. https://github.com/jetsonhacks/bootFromExternalStorage
 
-If you bought your Jetson from Seeed Studio, you'll want to follow [these instructions](https://wiki.seeedstudio.com/Tutorial-of-A20X-Carrier-Boards/#flashing-via-command-line)
-
-Mine didn't come with an SD card. I had to use these [deprecated scripts](https://github.com/jetsonhacks/bootFromExternalStorage)
+Here's a blog post with an accompanying video for the Jetson Orin Nano. https://jetsonhacks.com/2023/05/30/jetson-orin-nano-tutorial-ssd-install-boot-and-jetpack-setup/
 
 Replace `somecomputername` with your Jetson's host name.
 We'll be mapping the static IP to `10.0.88.44` later so it doesn't matter what the host name is.
