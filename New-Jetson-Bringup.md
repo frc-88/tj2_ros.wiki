@@ -210,6 +210,9 @@ To start the desktop manually after logging into the CLI:
 
 -   `sudo timedatectl set-ntp off`
 -   Verify with `timedatectl status`. Ensure you see the line `NTP service: inactive`
+-   I recommend setting up an RTC so logs have accurate timestamps.
+    -   If you don't have one equipped, installing this service will set the system to the time of the last shutdown.
+    -   `sudo ~/tj2_ros/install/remember_time_systemd/install_remember_time.sh`
 
 ## Clone repository
 
@@ -295,13 +298,13 @@ If external SSD is the primary boot drive, create the storage folder:
 
 Run the following script on the Jetson:
 
--   `~/tj2_ros/scripts/zed/setup_zed_udev_rules.sh`
+-   `~/tj2_ros/install/udev/setup_zed_udev_rules.sh`
 
 ## Set up arducam udev rules
 
 Run the following script on the Jetson:
 
--   `~/tj2_ros/scripts/arducam/setup_arducam_udev_rules.sh`
+-   `~/tj2_ros/install/udev/setup_arducam_udev_rules.sh`
 
 # Setup Docker
 
@@ -352,7 +355,7 @@ To build the workspace from your remote Ubuntu machine, run this:
 
 Run the following scripts on the Jetson:
 
--   `sudo ~/tj2_ros/docker/systemd/install_systemd.sh`
+-   `sudo ~/tj2_ros/install/tj2_ros_systemd/install_systemd.sh`
 -   There's a few ways to check if the application is running.
     -   Docker method: `docker ps`. `tj2_ros` should be in the list
     -   systemd method: `sudo systemctl status tj2_ros.service`. Status should be active and running.
