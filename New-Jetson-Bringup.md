@@ -210,9 +210,34 @@ To start the desktop manually after logging into the CLI:
 
 -   `sudo timedatectl set-ntp off`
 -   Verify with `timedatectl status`. Ensure you see the line `NTP service: inactive`
--   I recommend setting up an RTC so logs have accurate timestamps.
-    -   If you don't have one equipped, installing this service will set the system to the time of the last shutdown.
+
+## RTC setup
+
+I recommend setting up an RTC so logs have accurate timestamps.
+
+-   If you don't have one equipped, installing this service will set the system to the time of the last shutdown.
     -   `sudo ~/tj2_ros/install/remember_time_systemd/install_remember_time.sh`
+-   If you have an RTC, follow these steps.
+
+    -   Edit this file: `sudo nano /usr/lib/udev/rules.d/50-udev-default.rules`
+    -   Find these lines:
+
+    ```
+    # select "system RTC" or just use the first one
+    SUBSYSTEM=="rtc", ATTR{hctosys}=="1", SYMLINK+="rtc"
+    SUBSYSTEM=="rtc", KERNEL=="rtc0", SYMLINK+="rtc", OPTIONS+="link_priority=-100"
+    ```
+
+    -   Replace with these lines:
+
+    ```
+    # select "system RTC" or just use the first one
+    SUBSYSTEM=="rtc", ATTR{hctosys}=="0", SYMLINK+="rtc"
+    SUBSYSTEM=="rtc", KERNEL=="rtc0", SYMLINK+="rtc", OPTIONS+="link_priority=-100"
+    ```
+
+    -   Save and exit
+    -   Run this script: `sudo ~/tj2_ros/install/set_rtc_time_systemd/install_set_rtc_time.sh`
 
 ## Clone repository
 
